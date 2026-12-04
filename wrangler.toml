@@ -5,3 +5,10 @@ compatibility_flags = ["nodejs_compat"]
 routes = [
   { pattern = "pisayquestlab.ealegro.com", custom_domain = true }
 ]
+
+[[r2_buckets]]
+binding = "RECEIPTS"
+bucket_name = "pisayquestlab-bucket"
+
+[triggers]
+crons = ["0 2 * * *"]
