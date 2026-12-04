@@ -71,6 +71,21 @@
         .float-motif {
             animation: floatSlow 6s ease-in-out infinite;
         }
+        .mobile-menu-parallax {
+            background-attachment: fixed;
+        }
+        .mobile-menu-panel:not(.hidden) {
+            animation: mobileMenuDrop 180ms ease-out;
+        }
+        @keyframes mobileMenuDrop {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mobile-menu-panel:not(.hidden) {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased selection:bg-cyan-500 selection:text-white">
@@ -96,21 +111,38 @@
                 </a>
 
                 <!-- Desktop Navigation Links -->
-                <nav id="desktop-nav" class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <nav id="desktop-nav" class="hidden lg:flex items-center gap-5 xl:gap-7 text-xs xl:text-sm font-medium text-slate-300">
                     <a href="#about" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">About the Exam</a>
                     <a href="#subjects" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">Subjects Covered</a>
                     <a href="#packages" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">Packages</a>
                     <a href="#how-it-works" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">How It Works</a>
+                    <a href="/privacy-policy" onclick="showPrivacyView(); return false;" class="hover:text-cyan-400 transition-colors">Privacy Policy</a>
                 </nav>
 
-                <!-- CTA Button -->
+                <!-- CTA and mobile navigation controls -->
                 <div class="flex items-center gap-3">
-                    <a href="#packages" onclick="showLandingView()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-navy-950 font-display font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all transform hover:-translate-y-0.5">
+                    <a href="#packages" onclick="showLandingView()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-navy-950 font-display font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all transform hover:-translate-y-0.5">
                         <span>Get Reviewer</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </a>
+                    <button id="mobile-menu-toggle" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open navigation menu" onclick="toggleMobileMenu()" class="inline-flex lg:hidden w-10 h-10 items-center justify-center rounded-xl border border-slate-700 text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
                 </div>
             </div>
+        </div>
+        <div id="mobile-menu" class="mobile-menu-panel hidden lg:hidden absolute top-full left-0 right-0 border-t border-slate-700 shadow-2xl divider-parallax mobile-menu-parallax">
+            <nav aria-label="Mobile navigation" class="max-h-[calc(100vh-4rem)] overflow-y-auto max-w-7xl mx-auto px-4 sm:px-6 py-4">
+                <a href="#about" onclick="showLandingView(); closeMobileMenu()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-white/10">About the Exam</a>
+                <a href="#subjects" onclick="showLandingView(); closeMobileMenu()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-white/10">Subjects Covered</a>
+                <a href="#packages" onclick="showLandingView(); closeMobileMenu()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-white/10">Packages</a>
+                <a href="#how-it-works" onclick="showLandingView(); closeMobileMenu()" class="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-white/10">How It Works</a>
+                <a href="/privacy-policy" onclick="showPrivacyView(); return false;" class="block rounded-xl px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-white/10">Privacy Policy</a>
+                <a href="#packages" onclick="showLandingView(); closeMobileMenu()" class="mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-3 text-sm font-bold text-navy-950">
+                    Get Reviewer
+                    <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                </a>
+            </nav>
         </div>
     </header>
 
@@ -706,7 +738,7 @@
                                 <i class="fa-solid fa-file-pdf text-rose-500"></i>
                                 <span id="checkout-pkg-desc">300 items each for Science, Math & English (900 total)</span>
                             </div>
-                            <button type="button" onclick="showLandingView()" class="text-xs font-bold text-academic-600 hover:underline self-start sm:self-auto">
+                            <button id="package-action-button" type="button" onclick="showLandingView()" class="text-xs font-bold text-academic-600 hover:underline self-start sm:self-auto">
                                 Change Package
                             </button>
                         </div>
@@ -783,6 +815,62 @@
         </div>
     </section>
 
+    <!-- ==================== PRIVACY POLICY PAGE ==================== -->
+    <section id="privacy-view" class="hidden min-h-screen bg-slate-50 py-12 sm:py-16" aria-labelledby="privacy-title">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-white p-6 sm:p-10 border border-slate-200 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-academic-600">Last updated: December 4, 2026</p>
+                <h1 id="privacy-title" class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-navy-900">Privacy Policy</h1>
+                <p class="mt-4 text-slate-600 leading-relaxed">
+                    This policy explains how PisayQuest Lab handles information when you browse the site or submit a reviewer order and payment confirmation.
+                </p>
+
+                <div class="mt-8 space-y-7 text-sm leading-7 text-slate-700">
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">Information we collect</h2>
+                        <p>When you submit a checkout form, we collect the parent or examinee name, your selected package, the email address or Messenger name you provide, and the GCash reference number. You may also choose to upload a GCash receipt image. Do not include your GCash PIN, password, or other login credentials.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">How we use information</h2>
+                        <p>We use checkout details to match and verify a payment, contact you about the order, and deliver the reviewer files. Receipt images may be used to verify payment. We also use anti-abuse checks to protect the form from automated submissions.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">Service providers</h2>
+                        <p>Checkout submissions are sent through Web3Forms for email delivery. Cloudflare provides the site infrastructure and private storage for optional receipt images. Google reCAPTCHA helps prevent abuse and may process your IP address, browser/device information, cookies, and interaction signals under Google's own privacy terms. The site also loads fonts and interface resources from Google Fonts, cdnjs, and the Tailwind CSS CDN; those services may receive standard connection information such as your IP address and browser details.</p>
+                        <p class="mt-2">These providers process information to provide their services and under their own terms and privacy policies. We do not sell your personal information.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">Receipt images and retention</h2>
+                        <p>Uploaded receipt images are kept in private Cloudflare storage and are scheduled for deletion after 30 days. A signed receipt link expires after 7 days. Anyone who has that link may be able to view the image before it expires, so please do not share it publicly. Checkout details delivered by Web3Forms may also be retained by that provider and in our order email records for as long as needed to handle the order and related support; provider retention is governed by Web3Forms' terms.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">Children and family information</h2>
+                        <p>The reviewer is intended for students, but checkout information should be submitted by a parent or guardian, or with their authorization. Parents or guardians may contact us about information submitted for a student.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">Your choices and requests</h2>
+                        <p>You may choose not to upload a receipt image. To ask about, correct, or request deletion of checkout information, contact PisayQuest Lab through the same email or Messenger channel used for your purchase and include the order name or GCash reference so we can identify the submission. We may need to retain information required to complete or document an order.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="font-display font-bold text-lg text-navy-900">Security and updates</h2>
+                        <p>We use access controls and private, expiring receipt links to help protect submitted information. No online transmission or storage method can be guaranteed completely secure. We may update this policy when our practices change; the date above indicates the latest revision.</p>
+                    </section>
+                </div>
+
+                <a href="/" onclick="showLandingView(); return false;" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-bold text-white hover:bg-academic-600 transition-colors">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Back to PisayQuest Lab
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- ==================== QR ENLARGE MODAL ==================== -->
     <div id="qr-modal" onclick="toggleQrModal()" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div onclick="event.stopPropagation()" class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
@@ -813,6 +901,7 @@
                     <a href="#subjects" onclick="showLandingView()" class="hover:text-white transition-colors">Subjects Covered</a>
                     <a href="#packages" onclick="showLandingView()" class="hover:text-white transition-colors">Packages</a>
                     <a href="#how-it-works" onclick="showLandingView()" class="hover:text-white transition-colors">How It Works</a>
+                    <a href="/privacy-policy" onclick="showPrivacyView(); return false;" class="hover:text-white transition-colors">Privacy Policy</a>
                 </div>
             </div>
 
@@ -884,9 +973,18 @@
             desc: '300 items each for Science, Math & English (900 total)',
             price: '299.00'
         };
+        let isSubmitted = false;
+
+        function updatePackageActionLabel() {
+            document.getElementById('package-action-button').textContent =
+                isSubmitted ? 'Buy Another Package' : 'Change Package';
+        }
 
         function openCheckout(pkgName, pkgDesc, pkgPrice) {
             selectedPackage = { name: pkgName, desc: pkgDesc, price: pkgPrice };
+            isSubmitted = false;
+            closeMobileMenu();
+            updatePackageActionLabel();
             document.getElementById('checkout-pkg-title').textContent = pkgName;
             document.getElementById('checkout-pkg-desc').textContent = pkgDesc;
             document.getElementById('checkout-pkg-price').textContent = '₱' + pkgPrice;
@@ -896,13 +994,76 @@
             document.getElementById('confirmation-success-card').classList.add('hidden');
 
             document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('privacy-view').classList.add('hidden');
             document.getElementById('checkout-view').classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function showLandingView() {
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-toggle');
+            const icon = document.getElementById('mobile-menu-icon');
+            const isOpen = button.getAttribute('aria-expanded') === 'true';
+
+            menu.classList.toggle('hidden', isOpen);
+            button.setAttribute('aria-expanded', String(!isOpen));
+            button.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+            icon.classList.toggle('fa-bars', isOpen);
+            icon.classList.toggle('fa-xmark', !isOpen);
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-toggle');
+            const icon = document.getElementById('mobile-menu-icon');
+
+            menu.classList.add('hidden');
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-label', 'Open navigation menu');
+            icon.classList.add('fa-bars');
+            icon.classList.remove('fa-xmark');
+        }
+
+        function showLandingView(updateUrl = true) {
+            closeMobileMenu();
             document.getElementById('checkout-view').classList.add('hidden');
+            document.getElementById('privacy-view').classList.add('hidden');
             document.getElementById('landing-view').classList.remove('hidden');
+            document.title = 'PisayQuest Lab — PSHS National Competitive Examination Mock Reviewer';
+            if (updateUrl && /^\/privacy-policy\/?$/.test(window.location.pathname)) {
+                window.history.pushState({}, '', '/');
+            }
+        }
+
+        function showPrivacyView(updateUrl = true) {
+            closeMobileMenu();
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('checkout-view').classList.add('hidden');
+            document.getElementById('privacy-view').classList.remove('hidden');
+            document.title = 'Privacy Policy | PisayQuest Lab';
+            if (updateUrl && !/^\/privacy-policy\/?$/.test(window.location.pathname)) {
+                window.history.pushState({}, '', '/privacy-policy');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('popstate', () => {
+            if (/^\/privacy-policy\/?$/.test(window.location.pathname)) {
+                showPrivacyView(false);
+            } else {
+                showLandingView(false);
+            }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeMobileMenu();
+        });
+        document.addEventListener('click', event => {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-toggle');
+            if (!menu.contains(event.target) && !button.contains(event.target)) closeMobileMenu();
+        });
+        if (/^\/privacy-policy\/?$/.test(window.location.pathname)) {
+            showPrivacyView(false);
         }
 
         function toggleQrModal() {
@@ -1006,6 +1167,8 @@
                     throw new Error(emailMessage || 'The payment confirmation email could not be sent.');
                 }
 
+                isSubmitted = true;
+                updatePackageActionLabel();
                 document.getElementById('payment-form-card').classList.add('hidden');
                 document.getElementById('confirmation-success-card').classList.remove('hidden');
                 document.getElementById('copy-btn-label').textContent = 'Copy Order Summary';
@@ -1033,6 +1196,8 @@
         }
 
         function resetCheckoutForm() {
+            isSubmitted = false;
+            updatePackageActionLabel();
             document.getElementById('confirmation-success-card').classList.add('hidden');
             document.getElementById('payment-form-card').classList.remove('hidden');
         }
