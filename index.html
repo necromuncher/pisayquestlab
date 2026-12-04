@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PisayQuest Lab — PSHS National Competitive Examination Mock Reviewer</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Plus Jakarta Sans & Inter Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Load Font Awesome for crisp scientific & UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#080D1A',
+                            900: '#0F172A',
+                            800: '#1E293B',
+                        },
+                        academic: {
+                            600: '#1D4ED8',
+                            700: '#1E40AF',
+                        },
+                        gcash: {
+                            blue: '#007DFE',
+                            dark: '#0056B3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Parallax & Subtle Geometric Background Motifs */
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        @media (max-width: 768px) {
+            .parallax-bg {
+                background-attachment: scroll;
+            }
+        }
+        .science-grid-pattern {
+            background-color: #0F172A;
+            background-image: 
+                radial-gradient(circle at 18% 22%, rgba(29, 78, 216, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 82% 75%, rgba(6, 182, 212, 0.25) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+        .divider-parallax {
+            background-color: #0F172A;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.18) 0%, transparent 60%),
+                linear-gradient(rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+        .float-motif {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-50 bg-navy-900/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <a href="#" onclick="showLandingView(); return false;" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-academic-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <!-- Custom Atom / Flask SVG Icon -->
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 3h6"/>
+                            <path d="M10 9h4"/>
+                            <path d="M10 3v6l-4.5 8.5A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-2.5L14 9V3"/>
+                            <circle cx="12" cy="15" r="1.5" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight text-white">PisayQuest <span class="text-cyan-400">Lab</span></span>
+                        <span class="hidden sm:block text-[11px] font-medium text-slate-400 tracking-wider uppercase">PSHS NCE Practice Laboratory</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav id="desktop-nav" class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#about" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">About the Exam</a>
+                    <a href="#subjects" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">Subjects Covered</a>
+                    <a href="#packages" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">Packages</a>
+                    <a href="#how-it-works" onclick="showLandingView()" class="hover:text-cyan-400 transition-colors">How It Works</a>
+                </nav>
+
+                <!-- CTA Button -->
+                <div class="flex items-center gap-3">
+                    <a href="#packages" onclick="showLandingView()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-navy-950 font-display font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all transform hover:-translate-y-0.5">
+                        <span>Get Reviewer</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: MAIN PARALLAX LANDING PAGE ==================== -->
+    <main id="landing-view">
+        
+        <!-- HERO PARALLAX SECTION -->
+        <section class="relative overflow-hidden science-grid-pattern parallax-bg text-white py-20 sm:py-28 lg:py-32">
+            <!-- Floating Scientific SVG Motifs -->
+            <div class="absolute top-12 right-10 opacity-15 pointer-events-none float-motif hidden lg:block">
+                <svg class="w-64 h-64 text-cyan-400" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <ellipse cx="100" cy="100" rx="85" ry="32" transform="rotate(30 100 100)"/>
+                    <ellipse cx="100" cy="100" rx="85" ry="32" transform="rotate(-30 100 100)"/>
+                    <ellipse cx="100" cy="100" rx="85" ry="32" transform="rotate(90 100 100)"/>
+                    <circle cx="100" cy="100" r="10" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="absolute bottom-10 left-8 opacity-10 pointer-events-none hidden lg:block">
+                <svg class="w-48 h-48 text-emerald-400" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="60,10 110,95 10,95"/>
+                    <circle cx="60" cy="65" r="28"/>
+                </svg>
+            </div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-6">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        2027 PSHS NCE Incoming Grade 7 Review Series
+                    </div>
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12] mb-6">
+                        Master the <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-emerald-400">PSHS National Competitive Examination</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl text-slate-300 leading-relaxed mb-8 max-w-2xl">
+                        Give your incoming Grade 7 scholar the confidence, speed, and analytical sharpness needed for Pisay. Realistic full-length mock examinations crafted specifically for Filipino Grade 6 learners.
+                    </p>
+
+                    <!-- Primary & Secondary Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-12">
+                        <a href="#packages" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-academic-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-display font-bold text-base shadow-xl shadow-blue-600/30 transition-all transform hover:-translate-y-0.5">
+                            <span>Explore Review Packages</span>
+                            <i class="fa-solid fa-chevron-right text-sm"></i>
+                        </a>
+                        <a href="#subjects" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl glass-card hover:bg-white/10 text-white font-semibold text-base transition-all">
+                            <i class="fa-solid fa-microscope text-cyan-400"></i>
+                            <span>View Exam Coverage</span>
+                        </a>
+                    </div>
+
+                    <!-- Key Highlights / Stats Bar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-layer-group text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-white text-base">Up to 900 Unique Items</div>
+                                <div class="text-xs text-slate-400">Sets A, B & C Zero Overlap</div>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-flask-vial text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-white text-base">3 Core NCE Subtests</div>
+                                <div class="text-xs text-slate-400">Science, Math & English</div>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-file-pdf text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-white text-base">Printable PDF + Keys</div>
+                                <div class="text-xs text-slate-400">Instant Answer Verification</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT THE EXAM SECTION -->
+        <section id="about" class="py-16 sm:py-24 bg-white border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-academic-600">Why Mock Practice Matters</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-2 mb-5">
+                            Built for Precision, Stamina, and Exam-Day Readiness
+                        </h2>
+                        <p class="text-slate-600 leading-relaxed mb-6">
+                            Admission into the Philippine Science High School (PSHS) System is one of the most competitive academic milestones for Filipino Grade 6 students. Success requires more than memorization—it demands rapid critical thinking under strict time pressure.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mt-0.5 shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </div>
+                                <span class="text-slate-700 text-sm sm:text-base"><strong>Authentic Subtest Structure:</strong> Mirrors the multi-part NCE format with realistic time allotments and multiple-choice options (A–D).</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mt-0.5 shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </div>
+                                <span class="text-slate-700 text-sm sm:text-base"><strong>Print-Ready A4 Formatting:</strong> Clean typography engineered for crisp home printing so your child practices on real paper—just like the actual exam.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mt-0.5 shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </div>
+                                <span class="text-slate-700 text-sm sm:text-base"><strong>Subject-by-Subject Answer Keys:</strong> Each subtest ends with a dedicated answer grid for effortless parent grading and targeted weak-spot review.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <div class="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-800 relative overflow-hidden">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                </div>
+                                <span class="text-xs font-mono text-cyan-400">PSHS-NCE-MOCK-2027.PDF</span>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/80">
+                                    <div class="text-xs font-bold text-cyan-400 uppercase mb-1">Sample Scientific Reasoning</div>
+                                    <p class="text-sm text-slate-200 font-medium">"A Grade 6 student tests if salt affects the boiling point of water by adding 10g of salt to Container A and leaving Container B pure. Which is the independent variable?"</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/80">
+                                    <div class="text-xs font-bold text-emerald-400 uppercase mb-1">Sample Quantitative Problem</div>
+                                    <p class="text-sm text-slate-200 font-medium">"A rectangular garden has a perimeter of 54 meters. If the length is 3 meters longer than the width, find its area."</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/80">
+                                    <div class="text-xs font-bold text-sky-400 uppercase mb-1">Sample Verbal Aptitude</div>
+                                    <p class="text-sm text-slate-200 font-medium">"Complete the analogy: TELESCOPE : ASTRONOMER :: MICROSCOPE : ________"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CORE SUBJECTS & EXAM COVERAGE SECTION -->
+        <section id="subjects" class="py-16 sm:py-24 bg-slate-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-wider text-academic-600">Comprehensive Syllabus Alignment</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-2 mb-4">
+                        Three Core NCE Subtests Covered in Depth
+                    </h2>
+                    <p class="text-slate-600">
+                        Every reviewer set balances conceptual mastery, logical deduction, and problem-solving speed across the three primary PSHS NCE pillars.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Subject 1: Scientific Ability -->
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-2xl mb-6">
+                            <i class="fa-solid fa-atom"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy-900 mb-3">Scientific Ability</h3>
+                        <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                            Evaluates scientific inquiry, experimental variables, data interpretation, and foundational concepts across natural sciences.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Biology & Ecology</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Chemistry Basics</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Physics & Forces</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Earth & Space</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Scientific Method</span>
+                        </div>
+                    </div>
+
+                    <!-- Subject 2: Quantitative Ability / Mathematics -->
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-academic-600 flex items-center justify-center text-2xl mb-6">
+                            <i class="fa-solid fa-square-root-variable"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy-900 mb-3">Quantitative Ability (Math)</h3>
+                        <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                            Tests numerical fluency, multi-step analytical word problems, spatial geometry, and early algebraic reasoning.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Number Theory</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Algebra Foundations</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Plane & Solid Geometry</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Ratios & Percentages</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Probability & Stats</span>
+                        </div>
+                    </div>
+
+                    <!-- Subject 3: Verbal Aptitude / English -->
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-6">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-navy-900 mb-3">Verbal Aptitude (English)</h3>
+                        <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                            Measures reading comprehension on scientific passages, contextual vocabulary, grammar accuracy, and verbal analogies.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Vocabulary & Context</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Grammar & Usage</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Reading Comprehension</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Verbal Analogies</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Paragraph Logic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MID-PAGE PARALLAX DIVIDER -->
+        <section class="divider-parallax parallax-bg py-16 text-white relative overflow-hidden">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+                    100% Printable PDF Format • Immediate Self-Scoring
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl mb-4">
+                    Practice Once, or Master All 900 Unique Questions
+                </h2>
+                <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base">
+                    Every set contains brand-new, non-repeating questions across Science, Mathematics, and English—so your child never memorizes answers from a previous practice run.
+                </p>
+            </div>
+        </section>
+
+        <!-- PRICING / 3 REVIEWER PACKAGES SECTION -->
+        <section id="packages" class="py-20 sm:py-28 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-bold uppercase tracking-wider text-academic-600">Affordable Study Bundles</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-2 mb-4">
+                        Choose Your Review Package
+                    </h2>
+                    <p class="text-slate-600">
+                        Select the practice volume that fits your child's review timeline. All packages include printable PDF files and complete answer keys at the end of each subject.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                    
+                    <!-- PACKAGE 1: STARTER PACK (Php 99.00) -->
+                    <div class="rounded-3xl bg-slate-50 border border-slate-200 p-8 flex flex-col justify-between hover:border-academic-600/40 hover:shadow-xl transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full bg-slate-200/80 text-slate-700 text-xs font-bold uppercase">Starter Pack</span>
+                                <span class="text-xs font-semibold text-slate-500">Set A Included</span>
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-navy-900">100 Items Each Subject</h3>
+                            <p class="text-sm text-slate-600 mt-1">300 Unique Mock Exam Questions Total</p>
+
+                            <div class="my-6 pb-6 border-b border-slate-200">
+                                <div class="flex items-baseline gap-1">
+                                    <span class="font-display font-extrabold text-4xl text-navy-900">₱99.00</span>
+                                    <span class="text-sm text-slate-500 font-medium">/ one-time</span>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span><strong>100 Science</strong> Mock Exam Questions (Set A)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span><strong>100 Mathematics</strong> Mock Exam Questions (Set A)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span><strong>100 English</strong> Mock Exam Questions (Set A)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span>Complete Answer Keys at the end of each subject</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span>High-Resolution Printable PDF Format</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button onclick="openCheckout('Starter Pack (Set A)', '100 items each for Science, Math & English (300 total)', '99.00')" 
+                                class="w-full py-4 px-6 rounded-xl bg-navy-900 hover:bg-academic-600 text-white font-display font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-md">
+                            <span>Buy Now — ₱99.00</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- PACKAGE 2: PLUS PACK (Php 199.00) -->
+                    <div class="rounded-3xl bg-slate-50 border border-slate-200 p-8 flex flex-col justify-between hover:border-academic-600/40 hover:shadow-xl transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-full bg-blue-100 text-academic-700 text-xs font-bold uppercase">Plus Pack</span>
+                                <span class="text-xs font-semibold text-academic-600">Sets A & B Included</span>
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-navy-900">200 Items Each Subject</h3>
+                            <p class="text-sm text-slate-600 mt-1">600 Unique Mock Exam Questions Total</p>
+
+                            <div class="my-6 pb-6 border-b border-slate-200">
+                                <div class="flex items-baseline gap-1">
+                                    <span class="font-display font-extrabold text-4xl text-navy-900">₱199.00</span>
+                                    <span class="text-sm text-slate-500 font-medium">/ one-time</span>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span><strong>200 Science</strong> Mock Exam Questions (Sets A & B)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span><strong>200 Mathematics</strong> Mock Exam Questions (Sets A & B)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span><strong>200 English</strong> Mock Exam Questions (Sets A & B)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span>Complete Answer Keys at the end of each subject</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+                                    <span>High-Resolution Printable PDF Format</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button onclick="openCheckout('Plus Pack (Sets A & B)', '200 items each for Science, Math & English (600 total)', '199.00')" 
+                                class="w-full py-4 px-6 rounded-xl bg-academic-600 hover:bg-academic-700 text-white font-display font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-md">
+                            <span>Buy Now — ₱199.00</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- PACKAGE 3: COMPLETE MASTERY BUNDLE (Php 299.00 - MOST POPULAR) -->
+                    <div class="rounded-3xl bg-navy-900 text-white border-2 border-cyan-400 p-8 flex flex-col justify-between shadow-2xl shadow-cyan-500/15 relative transform lg:-translate-y-2">
+                        <div class="absolute -top-4 right-6">
+                            <span class="px-4 py-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-navy-950 font-display font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                                Most Popular • Best Value
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-4 mt-2">
+                                <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold uppercase">Complete Mastery Bundle</span>
+                                <span class="text-xs font-semibold text-emerald-400">Sets A, B & C</span>
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-white">300 Items Each Subject</h3>
+                            <p class="text-sm text-slate-300 mt-1">900 Unique Mock Exam Questions Total</p>
+
+                            <div class="my-6 pb-6 border-b border-slate-800">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="font-display font-extrabold text-4xl text-white">₱299.00</span>
+                                    <span class="text-sm text-slate-400 line-through">₱450.00</span>
+                                    <span class="text-xs text-emerald-400 font-semibold">Save 33%</span>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-3.5 text-sm text-slate-200 mb-8">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-cyan-400 mt-0.5"></i>
+                                    <span><strong>300 Science</strong> Unique Questions (Sets A, B & C)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-cyan-400 mt-0.5"></i>
+                                    <span><strong>300 Mathematics</strong> Unique Questions (Sets A, B & C)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-cyan-400 mt-0.5"></i>
+                                    <span><strong>300 English</strong> Unique Questions (Sets A, B & C)</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-cyan-400 mt-0.5"></i>
+                                    <span>Complete Answer Keys at the end of every subject</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-cyan-400 mt-0.5"></i>
+                                    <span>Instant Printable PDF Format for All 3 Full Sets</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button onclick="openCheckout('Complete Mastery Bundle (Sets A, B & C)', '300 items each for Science, Math & English (900 total)', '299.00')" 
+                                class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-navy-950 font-display font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/25">
+                            <span>Buy Now — ₱299.00</span>
+                            <i class="fa-solid fa-bolt text-xs"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS SECTION -->
+        <section id="how-it-works" class="py-16 sm:py-24 bg-slate-50 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-wider text-academic-600">Simple 3-Step Process</span>
+                    <h2 class="font-display font-extrabold text-3xl text-navy-900 mt-2">How to Get Your PDF Reviewer</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center">
+                        <div class="w-12 h-12 rounded-full bg-academic-600 text-white font-display font-extrabold text-lg flex items-center justify-center mx-auto mb-4">1</div>
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Choose Your Package</h3>
+                        <p class="text-sm text-slate-600">Select Starter (₱99), Plus (₱199), or Complete Mastery (₱299) and click Buy Now.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center">
+                        <div class="w-12 h-12 rounded-full bg-gcash-blue text-white font-display font-extrabold text-lg flex items-center justify-center mx-auto mb-4">2</div>
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Scan GCash QR & Pay</h3>
+                        <p class="text-sm text-slate-600">Scan our official GCash QR code on the checkout page and submit your reference number.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500 text-white font-display font-extrabold text-lg flex items-center justify-center mx-auto mb-4">3</div>
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Receive & Print PDFs</h3>
+                        <p class="text-sm text-slate-600">Receive your high-resolution printable PDF mock exam files and answer keys via Email or Messenger.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section class="py-16 sm:py-20 bg-white border-t border-slate-200">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 text-center mb-10">Frequently Asked Questions</h2>
+                <div class="space-y-4">
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-display font-bold text-base text-navy-900 mb-2">How will I receive the mock exam reviewers after paying via GCash?</h3>
+                        <p class="text-sm text-slate-600">Once you complete the GCash transfer and submit your payment confirmation details on our checkout page, we verify your reference number and send the downloadable PDF files directly to your email address or Facebook Messenger.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-display font-bold text-base text-navy-900 mb-2">Are the questions in Sets A, B, and C completely different?</h3>
+                        <p class="text-sm text-slate-600">Yes! Every set is uniquely authored with zero repeated items. If you avail of the Complete Mastery Bundle (₱299), your child gets 300 distinct Science questions, 300 distinct Math questions, and 300 distinct English questions (900 items total).</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-display font-bold text-base text-navy-900 mb-2">Is this suitable for current Grade 5 or Grade 6 students?</h3>
+                        <p class="text-sm text-slate-600">Yes. The questions are specifically calibrated for 11- to 12-year-old incoming Grade 7 applicants preparing for the January PSHS National Competitive Examination.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== VIEW 2: DEDICATED GCASH PAYMENT & CHECKOUT PAGE ==================== -->
+    <section id="checkout-view" class="hidden min-h-screen bg-slate-100 py-8 sm:py-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Top Navigation Breadcrumb / Back Button -->
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="showLandingView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm transition-all">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>Back to Packages</span>
+                </button>
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                    <i class="fa-solid fa-lock text-emerald-600"></i>
+                    <span>Secure GCash Manual & Instant Confirmation</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- LEFT COLUMN: OFFICIAL GCASH QR CODE CARD -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-3xl overflow-hidden shadow-xl bg-gcash-blue text-white border border-blue-400/30">
+                        <!-- GCash Branded Header -->
+                        <div class="px-6 pt-6 pb-4 text-center">
+                            <div class="inline-flex items-center justify-center gap-2 mb-1">
+                                <span class="w-8 h-8 rounded-full bg-white text-gcash-blue font-display font-extrabold text-lg flex items-center justify-center">G</span>
+                                <span class="font-display font-extrabold text-2xl tracking-tight">GCash</span>
+                            </div>
+                            <p class="text-xs text-blue-100 font-medium">Scan QR Code using your GCash App</p>
+                        </div>
+
+                        <!-- White QR Container matching uploaded QR layout -->
+                        <div class="px-5 pb-6">
+                            <div class="bg-white rounded-2xl p-5 text-center text-slate-800 shadow-inner">
+                                <div class="relative inline-block p-2 border-2 border-slate-100 rounded-xl bg-white">
+                                    <img id="gcash-qr-img" 
+                                         src="Gcash-ealegro-edited.jpg" 
+                                         onerror="this.onerror=null; this.src='https://placehold.co/320x320/ffffff/007DFE?text=GCash+QR+Code%0AER**N+A.%0A%2B63+917+170+••••';"
+                                         alt="GCash QR Code - ER**N A." 
+                                         class="w-56 h-56 sm:w-64 sm:h-64 object-contain mx-auto rounded-lg">
+                                </div>
+
+                                <p class="text-[11px] text-slate-400 mt-3">Transfer fees may apply.</p>
+                                
+                                <!-- Account Details from Uploaded QR -->
+                                <div class="mt-2 pt-3 border-t border-slate-100">
+                                    <div class="font-display font-extrabold text-xl text-gcash-blue tracking-wide">ER**N A.</div>
+                                    <div class="text-xs font-semibold text-slate-600 mt-1">Mobile No.: +63 917 170 ••••</div>
+                                    <div class="text-[11px] font-mono text-slate-400 mt-0.5">User ID: •••••••••••WFDFI2</div>
+                                </div>
+
+                                <!-- QR Utility Buttons -->
+                                <div class="mt-4 flex items-center justify-center gap-2">
+                                    <button type="button" onclick="toggleQrModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-gcash-blue text-xs font-bold transition-colors">
+                                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                        <span>Enlarge QR</span>
+                                    </button>
+                                    <a href="Gcash-ealegro-edited.jpg" download="PisayQuest-GCash-QR.jpg" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                                        <i class="fa-solid fa-download"></i>
+                                        <span>Save QR</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Step-by-Step Scan Guide -->
+                            <div class="mt-5 text-xs text-blue-50 space-y-2 px-1">
+                                <div class="font-bold uppercase tracking-wider text-white/90">How to Pay via GCash:</div>
+                                <p>1. Open your <strong>GCash App</strong> and tap <strong>QR</strong>.</p>
+                                <p>2. Scan the QR code above (or upload from your gallery).</p>
+                                <p>3. Enter exact amount: <strong id="qr-guide-amount" class="underline">₱299.00</strong> and complete payment.</p>
+                                <p>4. Enter your <strong>13-digit GCash Reference No.</strong> on the form.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: ORDER SUMMARY & PAYMENT CONFIRMATION FORM -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Selected Package Summary Box -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-academic-600">Selected Reviewer Package</span>
+                                <h2 id="checkout-pkg-title" class="font-display font-extrabold text-2xl text-navy-900 mt-0.5">Complete Mastery Bundle (Sets A, B & C)</h2>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 block">Total Amount Due</span>
+                                <span id="checkout-pkg-price" class="font-display font-extrabold text-3xl text-gcash-blue">₱299.00</span>
+                            </div>
+                        </div>
+                        <div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                                <span id="checkout-pkg-desc">300 items each for Science, Math & English (900 total)</span>
+                            </div>
+                            <button type="button" onclick="showLandingView()" class="text-xs font-bold text-academic-600 hover:underline self-start sm:self-auto">
+                                Change Package
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Confirmation Form -->
+                    <div id="payment-form-card" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                        <h3 class="font-display font-bold text-xl text-navy-900 mb-1">Confirm Payment & Claim PDF</h3>
+                        <p class="text-sm text-slate-500 mb-6">Fill in your details below right after completing your GCash transfer so we can send your PDF reviewer files.</p>
+
+                        <form id="gcash-confirm-form" onsubmit="handleOrderSubmit(event)" class="space-y-4">
+                            <div>
+                                <label for="parent-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Parent / Examinee Full Name *</label>
+                                <input type="text" id="parent-name" required placeholder="e.g., Maria Clara Santos" 
+                                       class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-gcash-blue focus:ring-2 focus:ring-gcash-blue/20 outline-none text-sm transition-all">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="contact-delivery" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Email or FB Messenger Name *</label>
+                                    <input type="text" id="contact-delivery" required placeholder="e.g., maria@email.com or FB Name" 
+                                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-gcash-blue focus:ring-2 focus:ring-gcash-blue/20 outline-none text-sm transition-all">
+                                </div>
+                                <div>
+                                    <label for="gcash-ref" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">GCash Reference Number *</label>
+                                    <input type="text" id="gcash-ref" required placeholder="e.g., 9012 345 678901" 
+                                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-gcash-blue focus:ring-2 focus:ring-gcash-blue/20 outline-none text-sm font-mono transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="receipt-upload" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Upload GCash Receipt Screenshot (Optional)</label>
+                                <input type="file" id="receipt-upload" accept="image/*" 
+                                       class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-gcash-blue hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-xl p-1.5">
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" class="w-full py-4 px-6 rounded-xl bg-gcash-blue hover:bg-gcash-dark text-white font-display font-bold text-base shadow-lg shadow-gcash-blue/25 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Submit Payment Confirmation</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Instant Confirmation Receipt Card (Hidden until submitted) -->
+                    <div id="confirmation-success-card" class="hidden bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-500 shadow-lg">
+                        <div class="flex items-center gap-3 text-emerald-600 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-extrabold text-xl text-navy-900">Payment Confirmation Recorded!</h3>
+                                <p class="text-xs text-slate-500">Copy your order summary below and send it via Messenger/Email for priority PDF release.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-line leading-relaxed" id="order-receipt-text"></div>
+
+                        <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                            <button type="button" onclick="copyOrderSummary()" class="flex-1 py-3.5 px-5 rounded-xl bg-navy-900 hover:bg-academic-600 text-white font-display font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-regular fa-copy"></i>
+                                <span id="copy-btn-label">Copy Order Summary</span>
+                            </button>
+                            <button type="button" onclick="resetCheckoutForm()" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+                                Edit Details
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== QR ENLARGE MODAL ==================== -->
+    <div id="qr-modal" onclick="toggleQrModal()" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <span class="font-display font-extrabold text-gcash-blue text-lg">GCash Scan QR</span>
+                <button onclick="toggleQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <img src="Gcash-ealegro-edited.jpg" 
+                 onerror="this.onerror=null; this.src='https://placehold.co/360x360/ffffff/007DFE?text=GCash+QR+Code%0AER**N+A.%0A%2B63+917+170+••••';"
+                 alt="Enlarged GCash QR Code" 
+                 class="w-72 h-72 object-contain mx-auto rounded-xl border border-slate-200">
+            <div class="mt-3 font-display font-extrabold text-xl text-gcash-blue">ER**N A.</div>
+            <div class="text-xs text-slate-500">Mobile No.: +63 917 170 ••••</div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER & DISCLAIMER ==================== -->
+    <footer class="bg-navy-950 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-academic-600 to-cyan-500 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-lg text-white">PisayQuest <span class="text-cyan-400">Lab</span></span>
+                </div>
+                <div class="flex flex-wrap gap-6 text-xs font-medium">
+                    <a href="#about" onclick="showLandingView()" class="hover:text-white transition-colors">About the Exam</a>
+                    <a href="#subjects" onclick="showLandingView()" class="hover:text-white transition-colors">Subjects Covered</a>
+                    <a href="#packages" onclick="showLandingView()" class="hover:text-white transition-colors">Packages</a>
+                    <a href="#how-it-works" onclick="showLandingView()" class="hover:text-white transition-colors">How It Works</a>
+                </div>
+            </div>
+
+            <!-- Required Independent Disclaimer -->
+            <div class="pt-6 text-xs text-slate-500 leading-relaxed space-y-2">
+                <p>
+                    <strong>Disclaimer:</strong> PisayQuest Lab is an independent educational review resource created to assist Grade 6 students preparing for science high school entrance examinations. PisayQuest Lab is <strong>not officially affiliated with, sponsored by, or endorsed by the Philippine Science High School (PSHS) System</strong> or the Department of Science and Technology (DOST).
+                </p>
+                <p>&copy; 2026–2027 PisayQuest Lab. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== INTERACTIVE CHECKOUT & PARALLAX SCRIPT ==================== -->
+    <script>
+        // Store current selected package state
+        let selectedPackage = {
+            name: 'Complete Mastery Bundle (Sets A, B & C)',
+            desc: '300 items each for Science, Math & English (900 total)',
+            price: '299.00'
+        };
+
+        /**
+         * Switches from the Landing Page to the Dedicated GCash Payment View
+         * pre-populated with the chosen package details.
+         */
+        function openCheckout(pkgName, pkgDesc, pkgPrice) {
+            selectedPackage = { name: pkgName, desc: pkgDesc, price: pkgPrice };
+
+            // Update Checkout UI fields
+            document.getElementById('checkout-pkg-title').textContent = pkgName;
+            document.getElementById('checkout-pkg-desc').textContent = pkgDesc;
+            document.getElementById('checkout-pkg-price').textContent = '₱' + pkgPrice;
+            document.getElementById('qr-guide-amount').textContent = '₱' + pkgPrice;
+
+            // Reset confirmation view if previously submitted
+            document.getElementById('payment-form-card').classList.remove('hidden');
+            document.getElementById('confirmation-success-card').classList.add('hidden');
+
+            // Toggle views smoothly
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('checkout-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Returns to the main landing page view
+         */
+        function showLandingView() {
+            document.getElementById('checkout-view').classList.add('hidden');
+            document.getElementById('landing-view').classList.remove('hidden');
+        }
+
+        /**
+         * Toggles the enlarged GCash QR code modal for easy scanning
+         */
+        function toggleQrModal() {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        /**
+         * Processes the GCash payment confirmation form and generates a copyable summary
+         */
+        function handleOrderSubmit(event) {
+            event.preventDefault();
+            const parentName = document.getElementById('parent-name').value.trim();
+            const contactDelivery = document.getElementById('contact-delivery').value.trim();
+            const gcashRef = document.getElementById('gcash-ref').value.trim();
+            const receiptInput = document.getElementById('receipt-upload');
+            const hasScreenshot = receiptInput.files && receiptInput.files.length > 0 ? 'Attached (' + receiptInput.files[0].name + ')' : 'Will attach in chat';
+
+            const timestamp = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+
+            const summaryText = 
+`PISAYQUEST LAB — GCASH PAYMENT CONFIRMATION
+--------------------------------------------
+Package: ${selectedPackage.name}
+Amount Paid: ₱${selectedPackage.price}
+GCash Account: ER**N A. (+63 917 170 ••••)
+GCash Ref No.: ${gcashRef}
+Buyer Name: ${parentName}
+Delivery Email/FB: ${contactDelivery}
+Receipt Screenshot: ${hasScreenshot}
+Submitted: ${timestamp}`;
+
+            document.getElementById('order-receipt-text').textContent = summaryText;
+            document.getElementById('payment-form-card').classList.add('hidden');
+            document.getElementById('confirmation-success-card').classList.remove('hidden');
+            document.getElementById('copy-btn-label').textContent = 'Copy Order Summary';
+        }
+
+        /**
+         * Copies the generated order summary to the clipboard using execCommand fallback
+         */
+        function copyOrderSummary() {
+            const text = document.getElementById('order-receipt-text').textContent;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-btn-label').textContent = 'Copied to Clipboard!';
+            } catch (err) {
+                document.getElementById('copy-btn-label').textContent = 'Select & Copy Manually';
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        /**
+         * Allows user to return to the form to edit payment details
+         */
+        function resetCheckoutForm() {
+            document.getElementById('confirmation-success-card').classList.add('hidden');
+            document.getElementById('payment-form-card').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
