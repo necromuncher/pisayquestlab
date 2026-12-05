@@ -1,0 +1,37 @@
+{
+  "name": "pisayquestlab-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Capacitor runtime for the PisayQuest Lab Android app",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "build:cloudflare": "ng build --base-href /app/",
+    "deploy": "npm run build:cloudflare && npm --prefix worker exec -- wrangler deploy --config ..\\wrangler.toml",
+    "db:migrate:remote": "npm --prefix worker exec -- wrangler d1 migrations apply pisayquestlab-api --remote --config ..\\wrangler.toml",
+    "db:seed:remote": "npm --prefix worker exec -- wrangler d1 execute pisayquestlab-api --remote --file worker/seeds/initial_questions.sql --config ..\\wrangler.toml",
+    "test:e2e": "npm run build:cloudflare && playwright test",
+    "android:build": "node scripts/run-android-build.mjs",
+    "worker:dev": "npm --prefix worker run dev -- --local --port 8787"
+  },
+  "dependencies": {
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/forms": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/preferences": "^8.0.1",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1",
+    "zone.js": "~0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.27",
+    "@angular/cli": "^21.2.27",
+    "@angular/compiler-cli": "^21.2.27",
+    "@playwright/test": "^1.65.2",
+    "typescript": "~5.9.3"
+  }
+}

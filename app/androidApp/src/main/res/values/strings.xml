@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">PisayQuestLab</string>
+    <string name="admob_app_id">ca-app-pub-8552023011774911~5869689483</string>
+    <string name="admob_banner_ad_unit_id">ca-app-pub-8552023011774911/1930444476</string>
+    <string name="admob_rewarded_ad_unit_id">ca-app-pub-8552023011774911/1719350629</string>
+    <string name="admob_interstitial_ad_unit_id">ca-app-pub-8552023011774911/7925666323</string>
+</resources>

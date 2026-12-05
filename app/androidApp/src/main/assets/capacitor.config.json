@@ -1,0 +1,8 @@
+{
+  "appId": "com.ealegro.pisayquestlab",
+  "appName": "PisayQuest Lab",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  }
+}

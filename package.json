@@ -1,0 +1,11 @@
+{
+  "name": "pisayquestlab",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix app run build:cloudflare",
+    "deploy": "npm --prefix app run deploy",
+    "db:migrate:remote": "npm --prefix app run db:migrate:remote",
+    "db:seed:remote": "npm --prefix app run db:seed:remote",
+    "test:e2e": "npm --prefix app run test:e2e"
+  }
+}

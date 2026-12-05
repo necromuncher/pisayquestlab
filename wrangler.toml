@@ -6,6 +6,22 @@ routes = [
   { pattern = "pisayquestlab.ealegro.com", custom_domain = true }
 ]
 
+[assets]
+directory = "./app/dist/browser"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[vars]
+ANDROID_PACKAGE_NAME = "com.ealegro.pisayquestlab"
+CORS_ORIGINS = "https://pisayquestlab.ealegro.com,https://localhost,capacitor://localhost,http://localhost,http://localhost:4200,http://127.0.0.1:4200,http://127.0.0.1:4300"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pisayquestlab-api"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "app/worker/migrations"
+
 [[r2_buckets]]
 binding = "RECEIPTS"
 bucket_name = "pisayquestlab-bucket"

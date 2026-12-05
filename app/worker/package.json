@@ -1,0 +1,21 @@
+{
+  "name": "pisayquestlab-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "wrangler dev --config wrangler.toml",
+    "deploy": "npm --prefix .. run deploy",
+    "db:migrate:local": "wrangler d1 migrations apply pisayquestlab-api --local --config wrangler.toml",
+    "db:seed:local": "wrangler d1 execute pisayquestlab-api --local --file seeds/initial_questions.sql --config wrangler.toml",
+    "import:bank": "node scripts/import-pdf-bank.mjs",
+    "import:pdfs": "node scripts/import-pdf-bank.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "pdf-parse": "1.1.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
+  }
+}
