@@ -1,0 +1,14 @@
+﻿name = "pisayquestlab"
+main = "worker.js"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+routes = [
+  { pattern = "pisayquestlab.ealegro.com", custom_domain = true }
+]
+
+[[r2_buckets]]
+binding = "RECEIPTS"
+bucket_name = "pisayquestlab-bucket"
+
+[triggers]
+crons = ["0 2 * * *"]
