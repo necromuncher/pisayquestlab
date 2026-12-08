@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.api.tasks.Exec
-import org.gradle.api.tasks.Copy
+import org.gradle.api.tasks.Sync
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -47,9 +47,9 @@ android {
             outputs.dir("$projectRoot/dist")
         }
 
-        val copyAngularWeb = tasks.register<Copy>("copyAngularWeb") {
+        val copyAngularWeb = tasks.register<Sync>("copyAngularWeb") {
             dependsOn(buildAngularWeb)
-            from("${rootProject.projectDir}/dist")
+            from("${rootProject.projectDir}/dist/browser")
             into(layout.projectDirectory.dir("src/main/assets/public"))
         }
 
