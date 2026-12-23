@@ -9,15 +9,18 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import java.util.concurrent.atomic.AtomicBoolean
@@ -27,10 +30,56 @@ class AdMobRewardPlugin : Plugin() {
     private val adInProgress = AtomicBoolean(false)
     private val sdkReady = AtomicBoolean(false)
     private var bannerAdView: AdView? = null
+    private var currentNativeAd: NativeAd? = null
 
     override fun load() {
         MobileAds.initialize(context) {
             sdkReady.set(true)
+        }
+    }
+
+    @PluginMethod
+    fun loadNativeAd(call: PluginCall) {
+        if (!sdkReady.get()) {
+            call.reject("The AdMob SDK is not ready yet.")
+            return
+        }
+        activity.runOnUiThread {
+            val adLoader = AdLoader.Builder(context, context.getString(R.string.admob_native_ad_unit_id))
+                .forNativeAd { nativeAd ->
+                    currentNativeAd?.destroy()
+                    currentNativeAd = nativeAd
+                    val response = JSObject().apply {
+                        put("loaded", true)
+                        put("headline", nativeAd.headline)
+                        put("body", nativeAd.body)
+                        put("callToAction", nativeAd.callToAction)
+                        put("advertiser", nativeAd.advertiser)
+                        put("store", nativeAd.store)
+                        put("price", nativeAd.price)
+                        put("starRating", nativeAd.starRating?.toDouble())
+                        put("iconUrl", nativeAd.icon?.uri?.toString())
+                    }
+                    call.resolve(response)
+                }
+                .withAdListener(object : com.google.android.gms.ads.AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        call.reject("Unable to load native ad: ${error.message}")
+                    }
+                })
+                .withNativeAdOptions(NativeAdOptions.Builder().build())
+                .build()
+
+            adLoader.loadAd(AdRequest.Builder().build())
+        }
+    }
+
+    @PluginMethod
+    fun performNativeAdClick(call: PluginCall) {
+        activity.runOnUiThread {
+            currentNativeAd?.let {
+                call.resolve(JSObject().put("clicked", true))
+            } ?: call.reject("No native ad is currently loaded.")
         }
     }
 
@@ -112,38 +161,14 @@ class AdMobRewardPlugin : Plugin() {
 
     @PluginMethod
     fun showBanner(call: PluginCall) {
-        if (!sdkReady.get()) {
-            call.reject("The AdMob SDK is not ready yet.")
-            return
-        }
-        val offsetDp = call.getInt("bottomOffsetDp") ?: 64
-        if (offsetDp !in 0..256) {
-            call.reject("bottomOffsetDp must be between 0 and 256.")
-            return
-        }
-
+        // Bottom banner is removed in favor of native in-content ads to prevent covering the navigation menu.
         activity.runOnUiThread {
-            val root = activity.findViewById<ViewGroup>(android.R.id.content)
             bannerAdView?.let { existing ->
                 (existing.parent as? ViewGroup)?.removeView(existing)
                 existing.destroy()
+                bannerAdView = null
             }
-            val adView = AdView(context).apply {
-                adUnitId = context.getString(R.string.admob_banner_ad_unit_id)
-                setAdSize(AdSize.BANNER)
-            }
-            val bottomMargin = (offsetDp * context.resources.displayMetrics.density).toInt()
-            root.addView(
-                adView,
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                ).apply { this.bottomMargin = bottomMargin }
-            )
-            bannerAdView = adView
-            adView.loadAd(AdRequest.Builder().build())
-            call.resolve(JSObject().put("shown", true))
+            call.resolve(JSObject().put("shown", false))
         }
     }
 

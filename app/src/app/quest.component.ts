@@ -1,7 +1,9 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, output, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { CoreStateService } from './core-state.service';
 import { FeedbackSoundService } from './feedback-sound.service';
 import { PracticeSet, SET_COST, SET_SIZE, SUBJECTS, Subject } from './models';
+import { AdMob, NativeAdData } from './native-bridges';
 
 @Component({
   selector: 'pq-quest',
@@ -13,7 +15,7 @@ import { PracticeSet, SET_COST, SET_SIZE, SUBJECTS, Subject } from './models';
         <h1>Choose your next quest</h1>
         <p class="muted">Build confidence one question at a time.</p>
       </div>
-      <div class="starter-pill"><span>✦</span> {{ state.remainingStarterSets() }} free subject tests left</div>
+      <div class="starter-pill"><span>✦</span> {{ state.remainingStarterSets() }} free subject {{ state.remainingStarterSets() === 1 ? 'test' : 'tests' }} left</div>
     </section>
 
     @if (state.activeSet(); as set) {
@@ -267,15 +269,39 @@ import { PracticeSet, SET_COST, SET_SIZE, SUBJECTS, Subject } from './models';
                     ? 'Need 20 Stars'
                     : state.starterSubjectsUsed().includes(subject.id) && !state.unlimitedQuests()
                       ? 'Start 20-item quest · 20 ★'
-                      : 'Start 20-item quest'
+                      : 'Start 20-item quest · Free'
               }}
             </button>
           </article>
         }
       </div>
+      @if (!state.isPro() && nativeAd(); as ad) {
+        <article class="card native-ad-card" data-testid="native-ad-card">
+          <div class="native-ad-header">
+            <span class="native-ad-badge">Ad</span>
+            <span class="native-ad-advertiser">{{ ad.advertiser || ad.store || 'Sponsored' }}</span>
+          </div>
+          <div class="native-ad-body">
+            @if (ad.iconUrl) {
+              <img class="native-ad-icon" [src]="ad.iconUrl" alt="Ad icon" />
+            } @else {
+              <div class="native-ad-icon-placeholder">✦</div>
+            }
+            <div class="native-ad-copy">
+              <h3>{{ ad.headline || 'PisayQuest Lab Partner' }}</h3>
+              <p>{{ ad.body || 'Explore recommended learning resources and partner features.' }}</p>
+            </div>
+          </div>
+          <div class="native-ad-actions">
+            <button class="primary-button full-button" type="button" (click)="clickNativeAd()">
+              {{ ad.callToAction || 'Learn More' }} →
+            </button>
+          </div>
+        </article>
+      }
       <section class="starter-note" data-testid="starter-note">
         <span>🎓</span>
-        <p><strong>Start free: {{ state.starterSetsUsed() }}/{{ starterLimit }}</strong> full practice sets are included, one for each subject (English, Math and Science). After that, new sets cost {{ cost }} Stars or are unlimited with Pro.</p>
+        <p><strong>Start free: {{ state.remainingStarterSets() }}/{{ starterLimit }}</strong> full practice sets are included, one for each subject (English, Math and Science). After that, new sets cost {{ cost }} Stars or are unlimited with Pro.</p>
       </section>
       @if (completedCount('english') > 0 && (completedCount('math') === 0 || completedCount('science') === 0)) {
         <section class="next-subject-note" data-testid="remaining-subject-suggestion">
@@ -295,7 +321,7 @@ import { PracticeSet, SET_COST, SET_SIZE, SUBJECTS, Subject } from './models';
     }
   `,
 })
-export class QuestComponent {
+export class QuestComponent implements OnInit {
   readonly state = inject(CoreStateService);
   private readonly sounds = inject(FeedbackSoundService);
   readonly subjects = SUBJECTS;
@@ -305,6 +331,30 @@ export class QuestComponent {
   readonly Math = Math;
   readonly starsNeeded = computed(() => Math.max(0, SET_COST - this.state.stars()));
   readonly streakMessage = signal('');
+  readonly nativeAd = signal<NativeAdData | null>(null);
+
+  async ngOnInit(): Promise<void> {
+    if (Capacitor.isNativePlatform() && !this.state.isPro()) {
+      try {
+        const ad = await AdMob.loadNativeAd();
+        if (ad && ad.loaded) {
+          this.nativeAd.set(ad);
+        }
+      } catch {
+        // Native ad load fallback
+      }
+    }
+  }
+
+  async clickNativeAd(): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await AdMob.performNativeAdClick();
+      } catch {
+        // Handled
+      }
+    }
+  }
   readonly confettiPieces = Array.from({ length: 30 }, (_, index) => index);
   readonly confettiColors = ['#06b6d4', '#10b981', '#f59e0b', '#8b5cf6', '#ef6b78'];
   readonly perfectShareSet = signal<PracticeSet | null>(null);

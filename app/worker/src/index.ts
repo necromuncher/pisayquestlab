@@ -29,7 +29,10 @@ interface GoogleAccessToken {
 
 let cachedAccessToken: GoogleAccessToken | undefined;
 
-const PRODUCT_IDS = new Set(["stars_50", "stars_150", "pro_ad_free"]);
+const PRODUCT_IDS = new Set([
+  "stars_60", "stars_120", "stars_240", "stars_480", "stars_900",
+  "stars_50", "stars_150", "pro_ad_free"
+]);
 const SUBJECTS = new Set<Subject>(["english", "math", "science"]);
 const MAX_EXCLUSION_IDS = 1000;
 
@@ -216,7 +219,14 @@ async function verifyPurchase(request: Request, env: Env): Promise<Response> {
     return json({ error: "The purchase is not in a completed state." }, 422);
   }
 
-  const grantedStars = productId === "stars_50" ? 50 : productId === "stars_150" ? 150 : 0;
+  const grantedStars =
+    productId === "stars_60" ? 60 :
+    productId === "stars_120" ? 120 :
+    productId === "stars_240" ? 240 :
+    productId === "stars_480" ? 480 :
+    productId === "stars_900" ? 900 :
+    productId === "stars_50" ? 50 :
+    productId === "stars_150" ? 150 : 0;
   try {
     await env.DB.batch([
       env.DB.prepare(

@@ -1,10 +1,24 @@
 import { registerPlugin } from '@capacitor/core';
 
+export interface NativeAdData {
+  loaded: boolean;
+  headline?: string | null;
+  body?: string | null;
+  callToAction?: string | null;
+  advertiser?: string | null;
+  store?: string | null;
+  price?: string | null;
+  starRating?: number | null;
+  iconUrl?: string | null;
+}
+
 export interface AdMobPlugin {
   showRewarded(): Promise<{ rewardEarned: boolean; rewardType?: string; rewardAmount?: number }>;
   showBanner(options?: { bottomOffsetDp?: number }): Promise<{ shown: boolean }>;
   hideBanner(): Promise<{ hidden: boolean }>;
   showInterstitial(): Promise<{ shown: boolean }>;
+  loadNativeAd(): Promise<NativeAdData>;
+  performNativeAdClick(): Promise<{ clicked: boolean }>;
 }
 
 export interface NativePurchase {
@@ -31,4 +45,13 @@ export interface PlayBillingPlugin {
 export const AdMob = registerPlugin<AdMobPlugin>('AdMob');
 export const PlayBilling = registerPlugin<PlayBillingPlugin>('PlayBilling');
 
-export const PRODUCTS = { stars50: 'stars_50', stars150: 'stars_150', pro: 'pro_ad_free' } as const;
+export const PRODUCTS = {
+  stars60: 'stars_60',
+  stars120: 'stars_120',
+  stars240: 'stars_240',
+  stars480: 'stars_480',
+  stars900: 'stars_900',
+  stars50: 'stars_50',
+  stars150: 'stars_150',
+  pro: 'pro_ad_free',
+} as const;

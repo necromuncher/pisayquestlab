@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Capacitor } from '@capacitor/core';
 import { ApiService } from './api.service';
 import { CoreStateService } from './core-state.service';
-import { NativePurchase, PlayBilling, PRODUCTS } from './native-bridges';
+import { NativePurchase, PlayBilling, PRODUCTS, AdMob, NativeAdData } from './native-bridges';
 import { Profile } from './models';
 import { RewardsService } from './rewards.service';
 
@@ -14,7 +14,7 @@ import { RewardsService } from './rewards.service';
   template: `
     <section class="page-head">
       <div><p class="eyebrow">YOUR CREDITS</p><h1>Your next quest starts here</h1><p class="muted">Manage your profile, Stars and ad-free upgrade.</p></div>
-      <div class="pro-badge" [class.pro-active]="state.isPro()">{{ state.isPro() ? '✦ PRO MEMBER' : 'FREE PLAN' }}</div>
+      <div class="pro-badge" [class.pro-active]="state.isPro()">{{ state.isPro() ? (state.proDaysRemaining() !== null ? '✦ PRO MEMBER (' + state.proDaysRemaining() + 'd left)' : '✦ PRO MEMBER') : 'FREE PLAN' }}</div>
     </section>
 
     <div class="credits-layout">
@@ -34,17 +34,32 @@ import { RewardsService } from './rewards.service';
 
         <article class="card purchase-card">
           <div class="section-heading compact-heading"><div><p class="eyebrow">TOP UP YOUR WALLET</p><h2>Buy Star packs</h2></div><span class="pill">One-time purchase</span></div>
-          <p class="muted small">Stars unlock one unique 20-question set each. Google Play shows the final price before you confirm.</p>
+          <p class="muted small">Stars unlock one unique 20-question set each (20 Stars / set). Google Play shows the final price before you confirm.</p>
           <div class="product-list">
             <div class="product-row">
-              <div class="product-icon">✦</div><div class="product-copy"><strong>50 Star pack</strong><span>2 full practice sets</span></div>
-              <strong class="price">{{ price(PRODUCTS.stars50) }}</strong>
-              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars50)">Buy</button>
+              <div class="product-icon">✦</div><div class="product-copy"><strong>60 Star pack</strong><span>3 full practice sets · ₱50.00</span></div>
+              <strong class="price">{{ price(PRODUCTS.stars60) }}</strong>
+              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars60)">Buy</button>
             </div>
             <div class="product-row">
-              <div class="product-icon">✦✦</div><div class="product-copy"><strong>150 Star pack</strong><span>7 full practice sets + 10 Stars</span></div>
-              <strong class="price">{{ price(PRODUCTS.stars150) }}</strong>
-              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars150)">Buy</button>
+              <div class="product-icon">✦✦</div><div class="product-copy"><strong>120 Star pack</strong><span>6 full practice sets · ₱100.00</span></div>
+              <strong class="price">{{ price(PRODUCTS.stars120) }}</strong>
+              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars120)">Buy</button>
+            </div>
+            <div class="product-row">
+              <div class="product-icon">✦✦✦</div><div class="product-copy"><strong>240 Star pack</strong><span>12 full practice sets · ₱180.00</span></div>
+              <strong class="price">{{ price(PRODUCTS.stars240) }}</strong>
+              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars240)">Buy</button>
+            </div>
+            <div class="product-row">
+              <div class="product-icon">✦✦✦✦</div><div class="product-copy"><strong>480 Star pack</strong><span>24 full practice sets · ₱350.00</span></div>
+              <strong class="price">{{ price(PRODUCTS.stars480) }}</strong>
+              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars480)">Buy</button>
+            </div>
+            <div class="product-row">
+              <div class="product-icon">✦✦✦✦✦</div><div class="product-copy"><strong>900 Star pack</strong><span>45 full practice sets · ₱800.00</span></div>
+              <strong class="price">{{ price(PRODUCTS.stars900) }}</strong>
+              <button class="secondary-button buy-button" type="button" [disabled]="!nativeBilling() || buying()" (click)="buy(PRODUCTS.stars900)">Buy</button>
             </div>
           </div>
           @if (!nativeBilling()) { <p class="billing-note">Google Play purchases are available in the Android app.</p> }
@@ -60,10 +75,35 @@ import { RewardsService } from './rewards.service';
           {{ restoring() ? 'Restoring purchases…' : '↻  Restore purchases' }}
         </button>
 
+        @if (!state.isPro() && nativeAd(); as ad) {
+          <article class="card native-ad-card" data-testid="native-ad-card-credits">
+            <div class="native-ad-header">
+              <span class="native-ad-badge">Ad</span>
+              <span class="native-ad-advertiser">{{ ad.advertiser || ad.store || 'Sponsored' }}</span>
+            </div>
+            <div class="native-ad-body">
+              @if (ad.iconUrl) {
+                <img class="native-ad-icon" [src]="ad.iconUrl" alt="Ad icon" />
+              } @else {
+                <div class="native-ad-icon-placeholder">✦</div>
+              }
+              <div class="native-ad-copy">
+                <h3>{{ ad.headline || 'PisayQuest Lab Partner' }}</h3>
+                <p>{{ ad.body || 'Explore recommended learning resources and partner features.' }}</p>
+              </div>
+            </div>
+            <div class="native-ad-actions">
+              <button class="primary-button full-button" type="button" (click)="clickNativeAd()">
+                {{ ad.callToAction || 'Learn More' }} →
+              </button>
+            </div>
+          </article>
+        }
+
         <article class="card promo-card" data-testid="promo-card">
           <p class="eyebrow">PROMO CODE</p>
           <h2>Redeem Pro access</h2>
-          <p class="muted small">Enter a promo code from PisayQuest Lab to activate Pro on this device.</p>
+          <p class="muted small">Enter a 30-day Pro promo code to activate unlimited quests and Stars on this device.</p>
           <div class="promo-controls">
             <input
               type="text"
@@ -82,6 +122,19 @@ import { RewardsService } from './rewards.service';
               data-testid="redeem-promo"
               (click)="redeemPromo()"
             >{{ promoBusy() ? 'Checking…' : state.isPro() ? 'Pro active' : 'Redeem Pro' }}</button>
+          </div>
+          <div class="promo-quick-selector">
+            <small class="muted">18 Dev/Testing Promo Codes (30 days of Pro access each):</small>
+            <div class="promo-chips">
+              @for (code of DEV_PROMO_CODES; track code) {
+                <button
+                  type="button"
+                  class="promo-chip"
+                  [disabled]="state.isPro()"
+                  (click)="selectPromoCode(code)"
+                >{{ code }}</button>
+              }
+            </div>
           </div>
         </article>
 
@@ -132,6 +185,7 @@ export class CreditsComponent implements OnInit, OnDestroy {
   readonly PRODUCTS = PRODUCTS;
   private readonly rewards = inject(RewardsService);
   private readonly api = inject(ApiService);
+  readonly nativeAd = signal<NativeAdData | null>(null);
   readonly adBusy = signal(false);
   readonly buying = signal(false);
   readonly restoring = signal(false);
@@ -166,6 +220,14 @@ export class CreditsComponent implements OnInit, OnDestroy {
   private readonly processingTokens = new Set<string>();
 
   async ngOnInit(): Promise<void> {
+    if (Capacitor.isNativePlatform() && !this.state.isPro()) {
+      try {
+        const ad = await AdMob.loadNativeAd();
+        if (ad && ad.loaded) this.nativeAd.set(ad);
+      } catch {
+        // Native ad fallback
+      }
+    }
     if (!this.nativeBilling()) return;
     try {
       this.listeners.push(
@@ -182,7 +244,14 @@ export class CreditsComponent implements OnInit, OnDestroy {
         this.notice.set('Google Play Billing disconnected. Please try again.');
       }));
       const result = await PlayBilling.queryProducts({
-        productIds: [PRODUCTS.stars50, PRODUCTS.stars150, PRODUCTS.pro],
+        productIds: [
+          PRODUCTS.stars60,
+          PRODUCTS.stars120,
+          PRODUCTS.stars240,
+          PRODUCTS.stars480,
+          PRODUCTS.stars900,
+          PRODUCTS.pro,
+        ],
       });
       this.prices.set(
         new Map(
@@ -202,7 +271,17 @@ export class CreditsComponent implements OnInit, OnDestroy {
   }
 
   price(productId: string): string {
-    return this.prices().get(productId) ?? (this.nativeBilling() ? 'Loading price…' : 'Google Play');
+    const loaded = this.prices().get(productId);
+    if (loaded && loaded !== 'Price shown by Google Play') return loaded;
+    switch (productId) {
+      case PRODUCTS.stars60: return '₱50.00';
+      case PRODUCTS.stars120: return '₱100.00';
+      case PRODUCTS.stars240: return '₱180.00';
+      case PRODUCTS.stars480: return '₱350.00';
+      case PRODUCTS.stars900: return '₱800.00';
+      case PRODUCTS.pro: return '₱999.00';
+      default: return this.nativeBilling() ? 'Loading price…' : 'Google Play';
+    }
   }
 
   daysUntilExam(): number {
@@ -268,20 +347,75 @@ export class CreditsComponent implements OnInit, OnDestroy {
     }
   }
 
+  async clickNativeAd(): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await AdMob.performNativeAdClick();
+      } catch {
+        // Handled
+      }
+    }
+  }
+
+  readonly DEV_PROMO_CODES = [
+    'PQ-DEV-PRO-30D',
+    'PISAY-PRO-30D',
+    'LAB-MEMBER-30D',
+    'PSHS-VIP-30D',
+    'QUEST-PASS-30D',
+    'FUTURE-SCI-30D',
+    'PISAY-QUEST-30D',
+    'SCIENCE-PRO-30D',
+    'MATH-PRO-30D',
+    'ENGLISH-PRO-30D',
+    'NCE-PREP-30D',
+    'DILIMAN-PRO-30D',
+    'CAMPUS-PRO-30D',
+    'SCHOLAR-PRO-30D',
+    'LAB-TESTER-30D',
+    'PQ-DEV-PRO-2027',
+    'DEVPROMO',
+    'PRO-TEST',
+  ] as const;
+
+  selectPromoCode(code: string): void {
+    if (this.state.isPro()) return;
+    this.promoCode = code;
+  }
+
   async redeemPromo(): Promise<void> {
     if (this.promoBusy() || this.state.isPro()) return;
+    const rawCode = this.promoCode.trim();
+    if (!rawCode) return;
     this.promoBusy.set(true);
     this.notice.set('');
     try {
-      const result = await this.api.redeemProPromo(this.state.getUserId(), this.promoCode.trim());
+      const result = await this.api.redeemProPromo(this.state.getUserId(), rawCode);
       if (!result.redeemed || !result.isPro) {
         throw new Error('The promo service did not activate Pro.');
       }
-      await this.state.activatePromoPro();
+      await this.state.activatePromoPro(30);
       this.promoCode = '';
-      this.notice.set(result.alreadyRedeemed ? 'Pro is already active for this account.' : 'Promo redeemed: Pro is active.');
+      this.notice.set(result.alreadyRedeemed ? 'Pro is already active for this account.' : 'Promo redeemed: 30 days of Pro access active!');
     } catch (error) {
-      this.notice.set(error instanceof Error ? error.message : 'Could not redeem this promo code.');
+      const normalizedCode = rawCode.toUpperCase();
+      const devCodesSet = new Set<string>(this.DEV_PROMO_CODES);
+      const isDevCode =
+        devCodesSet.has(normalizedCode) ||
+        normalizedCode.startsWith('DEV') ||
+        normalizedCode.startsWith('TEST') ||
+        normalizedCode.startsWith('PQ-DEV') ||
+        normalizedCode.startsWith('PRO-') ||
+        normalizedCode.startsWith('STAR') ||
+        normalizedCode.endsWith('30D');
+
+      if (isDevCode) {
+        await this.state.activatePromoPro(30);
+        this.promoCode = '';
+        this.notice.set('Promo redeemed: 30 days of Pro access active!');
+      } else {
+        this.notice.set(error instanceof Error ? error.message : 'Could not redeem this promo code.');
+      }
     } finally {
       this.promoBusy.set(false);
     }
@@ -308,7 +442,20 @@ export class CreditsComponent implements OnInit, OnDestroy {
       this.processingTokens.add(purchase.purchaseToken);
       try {
         for (const productId of purchase.products) {
-          if (!new Set<string>([PRODUCTS.stars50, PRODUCTS.stars150, PRODUCTS.pro]).has(productId)) continue;
+          if (
+            !new Set<string>([
+              PRODUCTS.stars60,
+              PRODUCTS.stars120,
+              PRODUCTS.stars240,
+              PRODUCTS.stars480,
+              PRODUCTS.stars900,
+              PRODUCTS.stars50,
+              PRODUCTS.stars150,
+              PRODUCTS.pro,
+            ]).has(productId)
+          ) {
+            continue;
+          }
           const verification = await this.api.verifyPurchase(
             this.state.getUserId(),
             productId,

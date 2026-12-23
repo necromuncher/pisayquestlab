@@ -13,6 +13,7 @@ import {
   TopicScore,
   newSnapshot,
 } from './models';
+import { getBaseId } from './fallback-questions';
 import { restoreQuestionPassage } from './passage-content';
 
 @Injectable({ providedIn: 'root' })
@@ -25,7 +26,21 @@ export class CoreStateService {
   readonly ready = signal(false);
   readonly error = signal('');
   readonly stars = computed(() => this.snapshot().stars);
-  readonly isPro = computed(() => this.snapshot().isPro);
+  readonly proExpiresAt = computed(() => this.snapshot().proExpiresAt ?? null);
+  readonly isPro = computed(() => {
+    const snap = this.snapshot();
+    if (!snap.isPro) return false;
+    if (snap.proExpiresAt) {
+      return Date.now() < snap.proExpiresAt;
+    }
+    return true;
+  });
+  readonly proDaysRemaining = computed(() => {
+    const expiresAt = this.proExpiresAt();
+    if (!expiresAt) return null;
+    const remainingMs = expiresAt - Date.now();
+    return Math.max(0, Math.ceil(remainingMs / (1000 * 60 * 60 * 24)));
+  });
   readonly progressResetUsed = computed(() => this.snapshot().progressResetUsed);
   readonly starterSetsUsed = computed(() => this.snapshot().starterSetsUsed);
   readonly starterSubjectsUsed = computed(() => this.snapshot().starterSubjectsUsed);
@@ -125,7 +140,7 @@ export class CoreStateService {
     this.busy.set(true);
     this.error.set('');
     try {
-      const uniqueSeen = [...new Set(this.snapshot().seenQuestionIds)].slice(-500);
+      const uniqueSeen = [...new Set(this.snapshot().seenQuestionIds.map(getBaseId))];
       const response = await this.api.generateSet(subject, this.snapshot().userId, uniqueSeen);
       this.validateGeneratedSet(response.questions, subject);
 
@@ -143,12 +158,18 @@ export class CoreStateService {
         answered: Array(SET_SIZE).fill(false) as boolean[],
         correct: Array(SET_SIZE).fill(false) as boolean[],
       };
-      const questionIds = response.questions.map((question) => question.id);
+      const questionIds = response.questions.map((question) => getBaseId(question.id));
       const current = this.snapshot();
+      const starterSubjectsUsed =
+        isStarter && !unlimited
+          ? [...new Set([...current.starterSubjectsUsed, subject])]
+          : current.starterSubjectsUsed;
       this.snapshot.set({
         ...current,
         pendingSubject: null,
-        seenQuestionIds: [...new Set([...current.seenQuestionIds, ...questionIds])],
+        starterSetsUsed: starterSubjectsUsed.length,
+        starterSubjectsUsed,
+        seenQuestionIds: [...new Set([...current.seenQuestionIds.map(getBaseId), ...questionIds])],
         sets: [...current.sets, set],
       });
       this.activeSet.set(set);
@@ -334,8 +355,15 @@ export class CoreStateService {
     await this.persist();
   }
 
-  async activatePromoPro(): Promise<void> {
-    this.snapshot.update((state) => ({ ...state, isPro: true }));
+  async activatePromoPro(durationDays = 30): Promise<void> {
+    const expiresAt = Date.now() + durationDays * 24 * 60 * 60 * 1000;
+    this.snapshot.update((state) => ({
+      ...state,
+      isPro: true,
+      proExpiresAt: expiresAt,
+      stars: Math.max(state.stars, 999),
+    }));
+    this.testingUnlimitedQuests.set(true);
     await this.persist();
   }
 
@@ -355,9 +383,9 @@ export class CoreStateService {
     if (!Array.isArray(questions) || questions.length !== SET_SIZE) {
       throw new Error(`The question service must return exactly ${SET_SIZE} questions.`);
     }
-    const seen = new Set(this.seenQuestionIds());
     const generated = new Set<string>();
     for (const question of questions) {
+      const baseId = getBaseId(question.id);
       if (
         !question ||
         typeof question.id !== 'string' ||
@@ -374,10 +402,10 @@ export class CoreStateService {
       ) {
         throw new Error('The question service returned an invalid question.');
       }
-      if (seen.has(question.id) || generated.has(question.id)) {
-        throw new Error('The question service returned a repeated question. Please try again.');
+      if (generated.has(baseId)) {
+        throw new Error('The question service returned a repeated question in this set.');
       }
-      generated.add(question.id);
+      generated.add(baseId);
     }
   }
 

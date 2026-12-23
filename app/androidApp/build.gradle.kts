@@ -35,7 +35,11 @@ android {
         val buildAngularWeb = tasks.register<Exec>("buildAngularWeb") {
             val projectRoot = rootProject.projectDir
             workingDir = projectRoot
-            commandLine("cmd", "/c", "npm run build")
+            if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
+                commandLine("cmd", "/c", "npm run build")
+            } else {
+                commandLine("sh", "-c", "npm run build")
+            }
             inputs.files(fileTree("$projectRoot/src"), fileTree("$projectRoot/public"))
             inputs.files(
                 "$projectRoot/angular.json",
@@ -63,7 +67,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
     }
     packaging {
         resources {
@@ -72,7 +76,8 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

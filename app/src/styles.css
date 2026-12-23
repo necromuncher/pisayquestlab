@@ -293,6 +293,82 @@ h3 { margin-bottom: 4px; font-size: 15px; }
 .product-copy strong { font-size: 11px; }
 .product-copy span { margin-top: 3px; color: var(--slate); font-size: 9px; }
 .price { font-size: 11px; white-space: nowrap; }
+
+.native-ad-card {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #e0f2fe;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.08);
+}
+.native-ad-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.native-ad-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0284c7;
+  background: #e0f2fe;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.promo-quick-selector { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.promo-quick-selector small { display: block; margin-bottom: 8px; font-size: 10px; font-weight: 600; }
+.promo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.promo-chip { padding: 4px 8px; border: 1px solid #d0e1fd; border-radius: 6px; color: var(--cyan-dark); background: #f0f7ff; font-size: 10px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
+.promo-chip:hover:not(:disabled) { border-color: var(--cyan); background: #e0f2fe; }
+.promo-chip:disabled { opacity: .5; cursor: not-allowed; }
+.native-ad-advertiser {
+  color: var(--slate);
+  font-size: 11px;
+  font-weight: 600;
+}
+.native-ad-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.native-ad-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.native-ad-icon-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: #0284c7;
+  background: #e0f2fe;
+  font-size: 20px;
+}
+.native-ad-copy {
+  flex: 1;
+  min-width: 0;
+}
+.native-ad-copy h3 {
+  margin: 0 0 3px;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+.native-ad-copy p {
+  margin: 0;
+  color: var(--slate);
+  font-size: 11px;
+  line-height: 1.4;
+}
 .buy-button { min-height: 33px; padding: 0 12px; font-size: 10px; }
 .billing-note { margin: 11px 0 0; color: var(--slate); font-size: 10px; }
 .pro-card { display: flex; align-items: center; gap: 15px; padding: 19px; border: 1px solid #f1d997; border-radius: 17px; background: linear-gradient(110deg,#fff9e9,#fffdf7); }

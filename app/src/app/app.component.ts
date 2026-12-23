@@ -70,23 +70,11 @@ export class AppComponent implements OnInit {
   readonly state = inject(CoreStateService);
   readonly tab = signal<Tab>('quest');
 
-  constructor() {
-    effect(() => {
-      if (!this.state.ready() || !Capacitor.isNativePlatform()) return;
-      if (this.state.isPro()) {
-        void AdMob.hideBanner().catch((error: unknown) =>
-          console.error('Could not remove the AdMob banner for Pro.', error),
-        );
-      } else {
-        void AdMob.showBanner({ bottomOffsetDp: 72 }).catch((error: unknown) =>
-          console.error('Could not show the AdMob banner.', error),
-        );
-      }
-    });
-  }
-
   async ngOnInit(): Promise<void> {
     await this.state.initialize();
+    if (Capacitor.isNativePlatform()) {
+      void AdMob.hideBanner().catch(() => {});
+    }
   }
 
   navigate(tab: Tab, event?: Event): void {

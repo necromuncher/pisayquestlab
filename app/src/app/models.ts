@@ -56,6 +56,7 @@ export interface AppSnapshot {
   userId: string;
   stars: number;
   isPro: boolean;
+  proExpiresAt?: number | null;
   progressResetUsed: boolean;
   starterSetsUsed: number;
   starterSubjectsUsed: Subject[];
@@ -72,6 +73,7 @@ export const SUBJECTS: ReadonlyArray<{ id: Subject; title: string; subtitle: str
 ];
 
 export const STARTER_SET_LIMIT = SUBJECTS.length;
+export const INITIAL_STARS = 60;
 export const SET_SIZE = 20;
 export const SET_COST = 20;
 export const REWARDED_STARS = 5;
@@ -79,7 +81,7 @@ export const REWARDED_STARS = 5;
 export function newSnapshot(): AppSnapshot {
   return {
     userId: crypto.randomUUID().replaceAll('-', ''),
-    stars: 0,
+    stars: INITIAL_STARS,
     isPro: false,
     progressResetUsed: false,
     starterSetsUsed: 0,

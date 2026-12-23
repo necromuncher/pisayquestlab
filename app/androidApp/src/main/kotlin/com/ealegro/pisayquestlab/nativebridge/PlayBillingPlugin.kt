@@ -95,12 +95,40 @@ class PlayBillingPlugin : Plugin(), PurchasesUpdatedListener {
         if (!requireReady(call)) return
 
         val productId = call.getString("productId")
-        val details = productId?.let(productDetailsById::get)
-        if (details == null) {
-            call.reject("Load this product's Play details before purchasing.")
+        if (productId.isNullOrBlank() || productId !in ALLOWED_PRODUCTS) {
+            call.reject("Provide a recognized Play product ID.")
             return
         }
 
+        val cachedDetails = productDetailsById[productId]
+        if (cachedDetails != null) {
+            startBillingFlow(call, cachedDetails)
+            return
+        }
+
+        val queryParam = QueryProductDetailsParams.newBuilder()
+            .setProductList(
+                listOf(
+                    QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(productId)
+                        .setProductType(BillingClient.ProductType.INAPP)
+                        .build()
+                )
+            )
+            .build()
+
+        billingClient.queryProductDetailsAsync(queryParam) { result, detailsList ->
+            if (result.responseCode != BillingClient.BillingResponseCode.OK || detailsList.productDetailsList.isEmpty()) {
+                call.reject("Unable to retrieve Google Play product details for $productId: ${result.debugMessage}")
+                return@queryProductDetailsAsync
+            }
+            val details = detailsList.productDetailsList.first()
+            productDetailsById[productId] = details
+            startBillingFlow(call, details)
+        }
+    }
+
+    private fun startBillingFlow(call: PluginCall, details: ProductDetails) {
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
@@ -217,6 +245,9 @@ class PlayBillingPlugin : Plugin(), PurchasesUpdatedListener {
     }
 
     companion object {
-        private val ALLOWED_PRODUCTS = setOf("stars_50", "stars_150", "pro_ad_free")
+        private val ALLOWED_PRODUCTS = setOf(
+            "stars_60", "stars_120", "stars_240", "stars_480", "stars_900",
+            "stars_50", "stars_150", "pro_ad_free"
+        )
     }
 }
