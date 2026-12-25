@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
+import { Component, EventEmitter, computed, inject, Output, signal } from '@angular/core';
 import { ApiService, DeepAnalysis } from './api.service';
 import { CoreStateService } from './core-state.service';
 import { SUBJECTS, Subject } from './models';
@@ -16,9 +16,39 @@ type ShareTheme = 'dark' | 'light';
         <h1>Progress you can build on</h1>
         <p class="muted">Every practice set helps reveal what to focus on next.</p>
       </div>
-      <div class="readiness-card">
-        <span class="readiness-ring">{{ readiness() }}%</span>
-        <span><strong>Readiness</strong><small>January 2027 NCE</small></span>
+      <div class="page-head-cards">
+        <div class="readiness-card" data-testid="readiness-card">
+          <div class="card-left">
+            <span class="readiness-ring">{{ readiness() }}%</span>
+            <span><strong>Readiness</strong><small>January 2027 NCE</small></span>
+          </div>
+          <span class="card-tag-indicator" [class]="'tag-' + readinessStatus().level" data-testid="readiness-tag">
+            {{ readinessStatus().text }}
+          </span>
+        </div>
+
+        <div
+          class="readiness-card strategies-card"
+          role="button"
+          tabindex="0"
+          aria-label="View Test-Taking Skills Strategies"
+          data-testid="strategies-card"
+          (click)="goStrategies.emit()"
+          (keydown.enter)="goStrategies.emit()"
+          (keydown.space)="goStrategies.emit()"
+        >
+          <div class="card-left">
+            <span class="readiness-ring strategies-ring">💡</span>
+            <span><strong>Test-Taking</strong><small>Skills Strategies</small></span>
+          </div>
+          <span class="card-tag-indicator" [class]="'tag-' + strategiesStatus()" data-testid="strategies-tag">
+            @switch (strategiesStatus()) {
+              @case ('unread') { Unread }
+              @case ('not-finished') { Not Finished }
+              @case ('completed') { ✓ Completed }
+            }
+          </span>
+        </div>
       </div>
     </section>
 
@@ -256,6 +286,7 @@ type ShareTheme = 'dark' | 'light';
 })
 export class LabComponent {
   @Output() readonly goCredits = new EventEmitter<void>();
+  @Output() readonly goStrategies = new EventEmitter<void>();
   readonly state = inject(CoreStateService);
   private readonly api = inject(ApiService);
   readonly subjects = SUBJECTS;
@@ -271,6 +302,29 @@ export class LabComponent {
   readonly shareTheme = signal<ShareTheme>('light');
   readonly shareImageUrl = signal('');
   readonly shareImageBusy = signal(false);
+
+  readonly readinessStatus = computed<{ text: string; level: 'not-started' | 'needs-improvement' | 'in-progress' | 'looks-good' }>(() => {
+    const score = this.readiness();
+    const completedCount = this.state.completedSets().length;
+    if (completedCount === 0 || score === 0) {
+      return { text: 'Not Started', level: 'not-started' };
+    }
+    if (score < 50) {
+      return { text: 'Needs Improvement', level: 'needs-improvement' };
+    }
+    if (score < 80) {
+      return { text: 'In Progress', level: 'in-progress' };
+    }
+    return { text: 'Looks Good!', level: 'looks-good' };
+  });
+
+  readonly strategiesStatus = computed<'unread' | 'not-finished' | 'completed'>(() => {
+    const opened = this.state.hasOpenedStrategies();
+    const completed = this.state.completedStrategies();
+    if (!opened && completed.length === 0) return 'unread';
+    if (completed.length >= 6) return 'completed';
+    return 'not-finished';
+  });
 
   completedFor(subject: Subject) {
     return this.state.completedSets().filter((set) => set.subject === subject);

@@ -167,12 +167,31 @@ import { RewardsService } from './rewards.service';
         <p class="eyebrow">STUDENT PROFILE</p><h2>Set your goal</h2>
         <label for="nickname">Nickname</label>
         <input id="nickname" maxlength="30" [(ngModel)]="nickname" (blur)="saveProfile()" data-testid="nickname-input" />
-        <label for="campus">Target PSHS campus</label>
+        <label for="campus">Target Science High School Campus</label>
         <select id="campus" [(ngModel)]="campus" (change)="saveProfile()" data-testid="campus-select">
-          <option value="">Choose a campus</option>
-          @for (option of campuses; track option) { <option [value]="option">{{ option }}</option> }
+          <option value="">Choose a target campus / school</option>
+          <optgroup label="Philippine Science High School (PSHS) System (NCE: Sat, Jan 30, 2027)">
+            @for (option of pshsCampuses; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </optgroup>
+          <optgroup label="Regional & City Science High Schools (Local DepEd Admissions Exams)">
+            @for (option of regionalScienceSchools; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </optgroup>
         </select>
-        <div class="countdown-card"><span>🗓</span><div><small>PSHS NCE · JANUARY 2027</small><strong>{{ daysUntilExam() }} <span>days to go</span></strong></div></div>
+        <div class="countdown-card">
+          <span>🗓</span>
+          <div>
+            <small>{{ examLabel() }}</small>
+            <strong>{{ daysUntilExam() }} <span>days to go</span></strong>
+            <span class="exam-date-subtext">Saturday, January 30, 2027</span>
+          </div>
+        </div>
+        <p class="exam-disclaimer-note" data-testid="exam-date-disclaimer">
+          *<strong>Date Disclaimer:</strong> The PSHS NCE is scheduled nationwide for <strong>Saturday, January 30, 2027</strong>. Non-PSHS Regional & City Science High Schools conduct separate local DepEd exams (typically Nov 2026 – Feb 2027); please confirm exact testing dates with your target school administration.
+        </p>
         <div class="profile-footnote">Your learning progress stays saved on this device.</div>
       </aside>
     </div>
@@ -197,22 +216,60 @@ export class CreditsComponent implements OnInit, OnDestroy {
     !Capacitor.isNativePlatform() &&
     location.search.includes('e2e=1') &&
     localStorage.getItem('pq-e2e-ad-consent') === 'true';
-  readonly campuses = [
-    'Main Campus (Diliman)',
-    'Ilocos Region Campus',
-    'Cagayan Valley Campus',
-    'Central Luzon Campus',
-    'CALABARZON Region Campus',
-    'Bicol Region Campus',
-    'Western Visayas Campus',
-    'Central Visayas Campus',
-    'Eastern Visayas Campus',
-    'Central Mindanao Campus',
-    'Southern Mindanao Campus',
-    'SOCCSKSARGEN Region Campus',
-    'Caraga Region Campus',
-    'Cordillera Administrative Region Campus',
+  readonly pshsCampuses = [
+    'PSHS Main Campus (Diliman, QC)',
+    'PSHS Ilocos Region Campus (Ilocos Sur)',
+    'PSHS Cagayan Valley Campus (Nueva Vizcaya)',
+    'PSHS Cordillera Administrative Region Campus (Baguio)',
+    'PSHS Central Luzon Campus (Pampanga)',
+    'PSHS CALABARZON Region Campus (Batangas City)',
+    'PSHS MIMAROPA Region Campus (Romblon)',
+    'PSHS Bicol Region Campus (Camarines Sur)',
+    'PSHS Western Visayas Campus (Iloilo City)',
+    'PSHS Central Visayas Campus (Cebu)',
+    'PSHS Eastern Visayas Campus (Leyte)',
+    'PSHS Zamboanga Peninsula Campus (Dipolog City)',
+    'PSHS Central Mindanao Campus (Lanao del Norte)',
+    'PSHS Southern Mindanao Campus (Davao City)',
+    'PSHS SOCCSKSARGEN Region Campus (Koronadal)',
+    'PSHS Caraga Region Campus (Butuan City)',
   ];
+
+  readonly regionalScienceSchools = [
+    'Quezon Science High School (QSHS / "Quesay" - Brgy. Isabang, Tayabas City, Quezon)',
+    'Manila Science High School (MaSci - Taft Ave, Manila)',
+    'Quezon City Science High School (QCSHS - Bago Bantay, QC)',
+    'Makati Science High School (MakSci - Kalayaan Ave, Makati)',
+    'Cavite Science Integrated High School (CavSci - Maragondon, Cavite)',
+    'Rizal National Science High School (RNSHS - Binangonan, Rizal)',
+    'Pasay City Science High School (Pasay Sci)',
+    'Taguig Science High School (TagSci)',
+    'Muntinlupa Science High School (MunSci)',
+    'Caloocan City Science High School (CalSci)',
+    'Valenzuela City Science High School (ValSci)',
+    'Marikina Science High School (MariSci)',
+    'Pasig City Science High School (PaSci)',
+    'Malabon City Science High School',
+    'Batangas City Science High School',
+    'Laguna Science National High School',
+    'RSHS Region I (San Juan, La Union)',
+    'RSHS Region II (Tuguegarao City, Cagayan)',
+    'RSHS Region III (Olongapo City, Zambales)',
+    'RSHS Region IV-A / CALABARZON (Bansud, Oriental Mindoro)',
+    'RSHS Region V (Ligao City, Albay)',
+    'RSHS Region VI (Kalibo, Aklan)',
+    'RSHS Region VII (Dumanjug, Cebu)',
+    'RSHS Region VIII (Calbayog City, Samar)',
+    'RSHS Region IX (Zamboanga City)',
+    'RSHS Region X (Gingoog City, Misamis Oriental)',
+    'RSHS Region XI (Davao City)',
+    'RSHS Region XII (Tacurong City, Sultan Kudarat)',
+    'RSHS Cordillera Administrative Region (CAR - Baguio City)',
+    'RSHS Caraga (Tubay, Agusan del Norte)',
+    'RSHS BARMM (Marawi City / Cotabato)',
+  ];
+
+  readonly campuses = [...this.pshsCampuses, ...this.regionalScienceSchools];
   nickname = this.state.profile().nickname;
   campus = this.state.profile().campus;
   promoCode = '';
@@ -284,9 +341,20 @@ export class CreditsComponent implements OnInit, OnDestroy {
     }
   }
 
+  isRegionalSchool(): boolean {
+    return this.regionalScienceSchools.includes(this.campus);
+  }
+
+  examLabel(): string {
+    return this.isRegionalSchool()
+      ? 'REGIONAL SCI-HIGH EXAM · EST. JAN 2027'
+      : 'PSHS NCE EXAM · SATURDAY, JAN 30, 2027';
+  }
+
   daysUntilExam(): number {
-    const examWindow = new Date(2027, 0, 1);
-    return Math.max(0, Math.ceil((examWindow.getTime() - Date.now()) / 86_400_000));
+    // PSHS NCE is scheduled for Saturday, January 30, 2027
+    const examDate = new Date(2027, 0, 30);
+    return Math.max(0, Math.ceil((examDate.getTime() - Date.now()) / 86_400_000));
   }
 
   async saveProfile(): Promise<void> {

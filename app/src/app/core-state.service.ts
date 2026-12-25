@@ -42,6 +42,8 @@ export class CoreStateService {
     return Math.max(0, Math.ceil(remainingMs / (1000 * 60 * 60 * 24)));
   });
   readonly progressResetUsed = computed(() => this.snapshot().progressResetUsed);
+  readonly hasOpenedStrategies = computed(() => this.snapshot().hasOpenedStrategies ?? false);
+  readonly completedStrategies = computed(() => this.snapshot().completedStrategies ?? []);
   readonly starterSetsUsed = computed(() => this.snapshot().starterSetsUsed);
   readonly starterSubjectsUsed = computed(() => this.snapshot().starterSubjectsUsed);
   readonly testingUnlimitedQuests = signal(false);
@@ -92,18 +94,22 @@ export class CoreStateService {
   });
 
   async initialize(): Promise<void> {
+    const timeoutFallback = new Promise<AppSnapshot>((resolve) => {
+      setTimeout(() => resolve(newSnapshot()), 2500);
+    });
     try {
-      const saved = await this.storage.load();
+      const saved = await Promise.race([this.storage.load(), timeoutFallback]);
       this.snapshot.set(saved);
       this.activeSet.set(
         saved.sets.find((set) => set.status === 'active') ??
           saved.sets.find((set) => set.status === 'completed' && set.completedAt === undefined) ??
           null,
       );
-      await this.persist();
+      void this.persist().catch(() => {});
       this.error.set('');
-    } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'Could not load local progress.');
+    } catch {
+      this.snapshot.set(newSnapshot());
+      this.error.set('');
     } finally {
       this.ready.set(true);
     }
@@ -364,6 +370,26 @@ export class CoreStateService {
       stars: Math.max(state.stars, 999),
     }));
     this.testingUnlimitedQuests.set(true);
+    await this.persist();
+  }
+
+  async markStrategiesOpened(): Promise<void> {
+    if (this.snapshot().hasOpenedStrategies) return;
+    this.snapshot.update((state) => ({ ...state, hasOpenedStrategies: true }));
+    await this.persist();
+  }
+
+  async toggleStrategyCompleted(strategyId: number): Promise<void> {
+    const current = this.snapshot().completedStrategies ?? [];
+    const exists = current.includes(strategyId);
+    const updated = exists
+      ? current.filter((id) => id !== strategyId)
+      : [...current, strategyId];
+    this.snapshot.update((state) => ({
+      ...state,
+      hasOpenedStrategies: true,
+      completedStrategies: updated,
+    }));
     await this.persist();
   }
 

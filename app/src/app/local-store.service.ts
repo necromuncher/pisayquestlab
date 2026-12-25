@@ -99,6 +99,10 @@ export class LocalStoreService {
           typeof saved.profile?.nickname === 'string' ? saved.profile.nickname : initial.profile.nickname,
         campus: typeof saved.profile?.campus === 'string' ? saved.profile.campus : '',
       },
+      hasOpenedStrategies: saved.hasOpenedStrategies === true,
+      completedStrategies: Array.isArray(saved.completedStrategies)
+        ? saved.completedStrategies.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 6)
+        : [],
     };
   }
 }

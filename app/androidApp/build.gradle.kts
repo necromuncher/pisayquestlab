@@ -1,6 +1,4 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.gradle.api.tasks.Exec
-import org.gradle.api.tasks.Sync
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -31,35 +29,6 @@ android {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
         }
-
-        val buildAngularWeb = tasks.register<Exec>("buildAngularWeb") {
-            val projectRoot = rootProject.projectDir
-            workingDir = projectRoot
-            if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
-                commandLine("cmd", "/c", "npm run build")
-            } else {
-                commandLine("sh", "-c", "npm run build")
-            }
-            inputs.files(fileTree("$projectRoot/src"), fileTree("$projectRoot/public"))
-            inputs.files(
-                "$projectRoot/angular.json",
-                "$projectRoot/package.json",
-                "$projectRoot/package-lock.json",
-                "$projectRoot/tsconfig.json",
-                "$projectRoot/tsconfig.app.json"
-            )
-            outputs.dir("$projectRoot/dist")
-        }
-
-        val copyAngularWeb = tasks.register<Sync>("copyAngularWeb") {
-            dependsOn(buildAngularWeb)
-            from("${rootProject.projectDir}/dist/browser")
-            into(layout.projectDirectory.dir("src/main/assets/public"))
-        }
-
-        tasks.named("preBuild").configure {
-            dependsOn(copyAngularWeb)
-        }
     }
 
     defaultConfig {
@@ -67,7 +36,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "1.0.1"
     }
     packaging {
         resources {

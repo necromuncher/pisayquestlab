@@ -1,5 +1,5 @@
 export type Subject = 'english' | 'math' | 'science';
-export type Tab = 'quest' | 'lab' | 'credits';
+export type Tab = 'quest' | 'lab' | 'credits' | 'strategies';
 export type SetStatus = 'pending' | 'active' | 'completed';
 
 export interface Question {
@@ -64,6 +64,8 @@ export interface AppSnapshot {
   seenQuestionIds: string[];
   sets: PracticeSet[];
   profile: Profile;
+  hasOpenedStrategies?: boolean;
+  completedStrategies?: number[];
 }
 
 export const SUBJECTS: ReadonlyArray<{ id: Subject; title: string; subtitle: string; icon: string }> = [
@@ -90,5 +92,7 @@ export function newSnapshot(): AppSnapshot {
     seenQuestionIds: [],
     sets: [],
     profile: { nickname: 'Future Scientist', campus: '' },
+    hasOpenedStrategies: false,
+    completedStrategies: [],
   };
 }

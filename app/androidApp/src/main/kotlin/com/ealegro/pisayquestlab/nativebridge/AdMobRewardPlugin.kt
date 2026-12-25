@@ -33,8 +33,14 @@ class AdMobRewardPlugin : Plugin() {
     private var currentNativeAd: NativeAd? = null
 
     override fun load() {
-        MobileAds.initialize(context) {
-            sdkReady.set(true)
+        activity.runOnUiThread {
+            try {
+                MobileAds.initialize(context) {
+                    sdkReady.set(true)
+                }
+            } catch (_: Exception) {
+                sdkReady.set(false)
+            }
         }
     }
 

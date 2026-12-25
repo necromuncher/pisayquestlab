@@ -302,7 +302,7 @@ async function redeemProPromo(request: Request, env: Env): Promise<Response> {
       "INSERT INTO user_entitlements (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING",
     ).bind(userId),
     env.DB.prepare(
-      "UPDATE user_entitlements SET is_pro = 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?",
+      "UPDATE user_entitlements SET is_pro = 1, pro_expires_at = datetime('now', '+30 days'), updated_at = CURRENT_TIMESTAMP WHERE user_id = ?",
     ).bind(userId),
   ]);
   return json({ redeemed: true, isPro: true, alreadyRedeemed: existing?.is_pro === 1 });

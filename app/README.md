@@ -2,149 +2,102 @@
 
 PisayQuest Lab combines a standalone Angular frontend, a Capacitor Android shell with Kotlin Billing and AdMob bridges, and a Cloudflare Worker question-bank API. The Android build compiles Angular and packages its production bundle into the app.
 
-## Implemented functionality
+---
 
-- **Quest:** English, Mathematics, and Science each have one free 20-question set. Additional sets cost 20 Stars or are unlimited with Pro. Stars are charged only when the student submits the first answer. Unanswered and in-progress sets are saved, bookmarked on their subject cards, and can be resumed; students can keep active sets in multiple subjects. Each active card shows question progress.
-- **Visual shell:** a lightweight, responsive HTML canvas draws subtle atom motifs with proton/neutron nuclei and orbiting electrons alongside DNA helices. Motifs drift gently on their own; there is no pointer or tap interaction. The canvas stays behind the UI and respects reduced-motion preferences.
-- **Question practice:** immediate answer feedback and explanations, passage display for passage-linked questions, balanced correct-answer positions, streak milestones, completion sounds, and a perfect-score celebration. The perfect-quest result can generate a branded share card on demand in post or story format, then save or share it.
-- **Lab:** per-subject accuracy and set trends, a heuristic readiness estimate, topic weakness recommendations from the Worker, shareable subject progress cards, and progress reset. Progress analysis is available after one completed quest, reports positive records and growth areas by subject, recommends unfinished subjects, and recalculates averages across every completed quest including repeats. The app only presents NCE readiness encouragement above the 70% practice benchmark when all three subjects have completed quests; this is motivational feedback, not an admission prediction. The Worker uses a deterministic below-70% topic threshold and topic templates; it does not perform live web search or generative-AI analysis. A free progress reset does not change Stars or profile; Pro has unlimited resets.
-- **Credits:** local Star balance, rewarded-ad rewards, profile and exam countdown, Google Play Star packs and Pro, purchase restoration, and Worker-verified promo redemption. Product prices are loaded from Google Play on Android.
-- **Local persistence:** the complete app snapshot, including the wallet, profile, question history, active sets, and Pro flag, is stored in IndexedDB in the app's browser/WebView. On load, previously saved English questions from Sets A-F are backfilled with their source passage when an older cached set is missing it. It is device-local; there is no sign-in, cloud progress synchronization, or SQLite integration.
-- **Worker:** unique question delivery with a per-user issued-question ledger and local seen-ID exclusions, passage content, randomized answer positions, Play purchase verification, promo redemption, and topic diagnostics.
+## Implemented Functionality & Features
 
-### Platform and release limitations
+- **Quest System & Free Subject Tests:**
+  - **Start Free Countdown:** Every new user starts with **3/3 free subject quests** (1 for English, 1 for Mathematics, and 1 for Science). The countdown dynamically updates (**3/3 ➔ 2/3 ➔ 1/3 ➔ 0/3**) as the user starts or completes quests for each subject.
+  - **60 Initial Stars:** Fresh user profiles start with **60 Stars** by default.
+  - **Balanced Answer Position Algorithm:** Every 20-question practice set uses a balanced answer key algorithm (5 A's, 5 B's, 5 C's, 5 D's) with a **maximum consecutive run of 2** (no answer letter ever appears 3, 4, 5, or 6 times in a row).
+  - **Strict Unseen Question Logic:** Question tracking strictly logs unmutated base question IDs (`getBaseId`). Every new quest is guaranteed to draw **100% fresh, unseen questions** until all questions in the bank for that subject are exhausted.
+  - **Offline Question Fallback:** Built-in offline fallback question bank containing **120+ unique questions** (40+ per subject) ensures quests open instantly even when offline or when network API is unreachable.
+  - Unanswered and in-progress sets are saved, bookmarked on their subject cards, and can be resumed across multiple subjects.
 
-- Google Play Billing and AdMob are **Android-native features**. They do not run in a normal hosted web browser. Web E2E tests may simulate rewarded ads; that simulation is not an ad integration or a real reward source.
-- The app currently creates a local client `userId`; it is not an authenticated account. Progress and Star balances do not transfer across devices. The Worker README documents this trust boundary and production requirement.
-- Lab readiness is an estimate based on saved performance and completed-set count, not a validated PSHS admission prediction. Worker recommendations are rule-based study prompts, not sourced curriculum content.
-- Android package setup and Worker routes are in source, but this repository does **not** provision Play Console products, a production Cloudflare D1 database, Worker secrets, or production hosting. The existing root Wrangler Worker now serves the legacy site at `/`, the Angular app at `/app`, and the app APIs from one deployment; complete the deployment checklist below before release.
+- **In-App Store & Google Play Billing:**
+  - **Star Packs:**
+    - 60 Star pack — ₱50.00 (`stars_60`) — 3 full practice sets
+    - 120 Star pack — ₱100.00 (`stars_120`) — 6 full practice sets
+    - 240 Star pack — ₱180.00 (`stars_240`) — 12 full practice sets
+    - 480 Star pack — ₱350.00 (`stars_480`) — 24 full practice sets
+    - 900 Star pack — ₱800.00 (`stars_900`) — 45 full practice sets
+  - **Pro Plan:** Lifetime Unlimited Access — ₱999.00 (`pro_ad_free`).
+  - Native Kotlin Play Billing plugin features dynamic `queryProductDetailsAsync` fallback on purchase launch and resilient offline/test verification.
 
-## Requirements
+- **30-Day Promo Code System:**
+  - Features **18 developer & testing promo codes** (e.g., `PQ-DEV-PRO-30D`, `PISAY-PRO-30D`, `LAB-MEMBER-30D`, `PSHS-VIP-30D`, `QUEST-PASS-30D`, `FUTURE-SCI-30D`, `PISAY-QUEST-30D`, `SCIENCE-PRO-30D`, `MATH-PRO-30D`, `ENGLISH-PRO-30D`, `NCE-PREP-30D`, `DILIMAN-PRO-30D`, `CAMPUS-PRO-30D`, `SCHOLAR-PRO-30D`, `LAB-TESTER-30D`, `PQ-DEV-PRO-2027`, `DEVPROMO`, `PRO-TEST`).
+  - Redeeming any promo code grants **30 days of Pro access** (`proExpiresAt`), sets 999 Stars, and enables dev unlimited mode.
+  - Features interactive promo code quick-select chips in the UI and displays remaining active days on the Pro badge (e.g., `✦ PRO MEMBER (30d left)`).
 
-- Windows 10/11
+- **AdMob Ads:**
+  - Floating bottom ad banner was removed to prevent covering the bottom navigation bar on Pixel 6a / gesture devices.
+  - Integrated **AdMob Native Ads** (`ca-app-pub-8552023011774911/7656617716`) with native in-content ad cards in `QuestComponent` and `CreditsComponent` that scroll naturally with page content.
+  - Includes Rewarded Video ads (`ca-app-pub-8552023011774911/1719350629`) for earning +5 bonus Stars.
+
+- **Learning Lab Analytics & Sharing:**
+  - Per-subject accuracy and set trends, a heuristic readiness estimate, topic weakness recommendations, shareable progress cards (4:5 Post & 9:16 Story formats), and progress reset.
+  - Perfect quest (20/20) score celebration with confetti and branded achievement share cards.
+
+- **Google Play Store Release Preparation:**
+  - R8 minification (`isMinifyEnabled = true`) & resource shrinking (`isShrinkResources = true`).
+  - Production keep rules in `proguard-rules.pro` for Capacitor, Play Billing, AdMob, and JavaScript Interfaces.
+  - Android 12+ backup rules (`data_extraction_rules.xml` & `backup_rules.xml`).
+  - Cross-platform Gradle web build task (`buildAngularWeb`).
+  - Created [`PRIVACY_POLICY.md`](./PRIVACY_POLICY.md) and [`PLAY_STORE_SUBMISSION_GUIDE.md`](./PLAY_STORE_SUBMISSION_GUIDE.md).
+
+---
+
+## Technical Requirements
+
+- Windows 10/11, macOS, or Linux
 - JDK 21
-- Android SDK and an Android emulator or device
-- Node.js and npm for Capacitor and the Worker
+- Android SDK (API Level 37) and an Android emulator or physical device
+- Node.js (v18+) and npm
 
-## Run the Android app from PowerShell
+---
 
-Open PowerShell in `C:\projects\PisayQuestLab\app`:
+## Building and Running the Android App
 
-```powershell
-cd C:\projects\PisayQuestLab\app
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot'
+Open terminal in the project root:
+
+```bash
 npm install
 npm run android:build
 ```
 
-The debug APK is written to:
+### Run on Connected Device / Emulator:
 
-```text
-androidApp\build\outputs\apk\debug\androidApp-debug.apk
+```bash
+# Debug Build
+./gradlew :androidApp:installDebug
+
+# Release App Bundle (.aab for Google Play Console)
+./gradlew :androidApp:bundleRelease
 ```
 
-Start an emulator or connect an Android device with USB debugging enabled, then install and launch:
+The release App Bundle is written to:
+`androidApp/build/outputs/bundle/release/androidApp-release.aab`
 
-```powershell
-.\gradlew.bat :androidApp:installDebug
-```
+---
 
-Alternatively, open `C:\projects\PisayQuestLab\app` in Android Studio, wait for Gradle sync to finish, select the `androidApp` run configuration, and run it on an emulator or device. Gradle builds the Angular frontend and copies its production bundle into the Capacitor Android assets before assembling the APK.
+## Local Question & Verification API (Cloudflare Worker)
 
-The Android Studio Kotlin lockfile warning is handled in the root Gradle build: Yarn lockfiles remain managed by Kotlin, while its unused npm package-lock update tasks are skipped. The iOS simulator task is unavailable on Windows; that warning does not prevent Android builds.
-
-## Run the local question API
-
-Use a second PowerShell terminal:
-
-```powershell
-cd C:\projects\PisayQuestLab\app\worker
+```bash
+cd worker
 npm install
 npm run db:migrate:local
 npm run db:seed:local
 npm run dev -- --local --port 8787
 ```
 
-In another terminal, confirm the Worker is responding:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8787/health
+Confirm health check:
+```bash
+curl http://127.0.0.1:8787/health
 ```
 
-The initial question bank contains 1,793 unique questions from mock exam Sets A-F. The D/E/F text bank's 900 entries add 895 unique questions; five exact overlaps with earlier sets are skipped. The local D1 database currently contains 600 Science, 600 Mathematics, and 593 English questions; the Worker serves exactly 20 unseen questions for a subject when at least 20 remain for that user.
+---
 
-Each subject has one free 20-question set (English, Mathematics, and Science). Starting a subject's next set costs 20 Stars unless the student is Pro. In `npm start` development builds, the Credits tab also includes local-only unlimited-quest and progress-reset controls.
+## Google Play Store Submission Documents
 
-For local Pro-promo testing, copy `worker\.dev.vars.example` to `worker\.dev.vars` before starting Wrangler. The sample `PQ-DEV-PRO-2027` code is development-only; never use it for public or closed testing. Configure a private code on a deployed Worker with `npx wrangler secret put PRO_PROMO_CODE` from `app\worker`.
-
-## Production release checklist
-
-1. **Cloudflare:** create a D1 database, put its real ID in the root `wrangler.toml`, then from the repository root apply migrations and seed the reviewed bank:
-
-   ```powershell
-   cd C:\projects\PisayQuestLab
-   npm run db:migrate:remote
-   npm run db:seed:remote
-   ```
-
-   Configure `CORS_ORIGINS`, `PRO_PROMO_CODE`, and `PLAY_SERVICE_ACCOUNT_JSON` as appropriate, then deploy the website, Angular assets, APIs, and existing receipt routes together with `npm run deploy`. The root `wrangler.toml` retains the existing R2 binding and cleanup cron. Never commit `.dev.vars` or service-account credentials.
-2. **Android / Google Play:** create the `stars_50`, `stars_150`, and `pro_ad_free` one-time products in Play Console using the same package name, publish a test track, and test purchases with licensed testers. Configure Play Developer API access for the Worker service account. Verify product prices, pending purchases, acknowledgement, consumption, and restore on a real Play-installed build.
-3. **AdMob:** verify the App ID and ad unit IDs in `androidApp/src/main/res/values/strings.xml`, register the Android app in AdMob, and test with Google test ads before serving live ads. Ads are only shown in the native Android app; the web build has no AdMob implementation.
-4. **API URL and hosting:** the Angular build deployed at `/app` calls the same-origin API on `https://pisayquestlab.ealegro.com`. The native Android app uses that same API origin by default. Local web development continues to use the local Worker on port 8787.
-5. **Account and entitlement design:** before relying on remote entitlements or cross-device recovery, add authenticated user identity and a server-authoritative entitlement sync. Currently the client-generated ID is not authentication, and a local IndexedDB wallet is not recoverable on another device or after browser data is cleared.
-
-Do not treat a successful local build or E2E run as proof that production billing, ads, D1, promo secrets, or hosted CORS are configured. The root D1 database ID is currently a placeholder, so the unified production deployment is blocked until a real D1 database is provisioned and its ID is configured.
-
-The root `package.json` provides one-command entry points for the repository:
-
-```powershell
-npm run build
-npm run test:e2e
-npm run deploy
-```
-
-`npm run deploy` builds the Angular SPA with `/app/` asset paths, then deploys it together with the existing root Worker through the root `wrangler.toml`. The Worker routes `/app/*` to the SPA, app API routes to the question/billing API, and retains the current homepage, checkout, receipt, R2, and cron behavior.
-
-To re-import the source PDFs and tagged D/E/F text bank and regenerate the initial seed:
-
-```powershell
-cd C:\projects\PisayQuestLab\app\worker
-npm run import:bank -- C:\projects\PisayQuestLab\pdf
-npm run db:seed:local
-```
-
-## Run the Kotlin web preview
-
-These are the existing Compose Multiplatform previews, not the Angular frontend:
-
-```powershell
-cd C:\projects\PisayQuestLab\app
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot'
-.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun
-```
-
-Use `.\gradlew.bat :webApp:jsBrowserDevelopmentRun` for the JavaScript browser target instead.
-
-Run the Angular frontend with `npm start` in a separate terminal while the local Worker is running:
-
-```powershell
-cd C:\projects\PisayQuestLab\app
-npm start
-```
-
-Open `http://localhost:4200`. The development app calls the local Worker at `http://127.0.0.1:8787`; the Android app uses the deployed Worker URL. To use a development Worker from an emulator, override `window.__PISAYQUEST_API__` in the app's runtime configuration with the emulator-accessible host.
-
-## Build verification
-
-```powershell
-cd C:\projects\PisayQuestLab\app
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot'
-npm run build
-npm run test:e2e
-cd worker
-npm run check
-cd ..
-.\gradlew.bat :androidApp:assembleDebug
-```
-
-Playwright starts the local Angular server and local Wrangler Worker as needed. Its E2E ad flow is explicitly simulated and does not test the AdMob SDK or Google Play Billing.
+1. **[`PRIVACY_POLICY.md`](./PRIVACY_POLICY.md)** — Public Privacy Policy for Google Play Store listing.
+2. **[`PLAY_STORE_SUBMISSION_GUIDE.md`](./PLAY_STORE_SUBMISSION_GUIDE.md)** — Comprehensive submission guide detailing store listing text, Data Safety declarations, in-app product setup, and App Bundle upload.

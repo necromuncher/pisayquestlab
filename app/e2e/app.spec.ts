@@ -842,3 +842,22 @@ test('Worker validates promo redemption and handles an unconfigured service', as
     expect([404, 503]).toContain(validPromoRequest.status());
   }
 });
+
+test('displays Test-Taking Skills Strategies card in Lab with indicators and opens interactive strategy page', async ({ page }) => {
+  await page.getByTestId('tab-lab').click();
+  await expect(page.getByTestId('readiness-card')).toBeVisible();
+  await expect(page.getByTestId('readiness-tag')).toContainText('Not Started');
+
+  await expect(page.getByTestId('strategies-card')).toBeVisible();
+  await expect(page.getByTestId('strategies-tag')).toContainText('Unread');
+
+  await page.getByTestId('strategies-card').click();
+  await expect(page.getByTestId('flask-hero')).toBeVisible();
+  await expect(page.getByTestId('checklist-slider')).toBeVisible();
+  await expect(page.getByTestId('checklist-toggle-1')).toBeVisible();
+
+  await page.getByTestId('checklist-toggle-1').click();
+  await page.getByTestId('back-to-lab').click();
+
+  await expect(page.getByTestId('strategies-tag')).toContainText('Not Finished');
+});

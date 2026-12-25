@@ -6,12 +6,13 @@ import { CoreStateService } from './core-state.service';
 import { CreditsComponent } from './credits.component';
 import { LabComponent } from './lab.component';
 import { QuestComponent } from './quest.component';
+import { StrategiesComponent } from './strategies.component';
 import { Tab } from './models';
 
 @Component({
   selector: 'pq-root',
   standalone: true,
-  imports: [BackgroundNetworkComponent, QuestComponent, LabComponent, CreditsComponent],
+  imports: [BackgroundNetworkComponent, QuestComponent, LabComponent, CreditsComponent, StrategiesComponent],
   template: `
     <div class="app-shell">
       <pq-background-network />
@@ -46,8 +47,9 @@ import { Tab } from './models';
         } @else {
           @switch (tab()) {
             @case ('quest') { <pq-quest (goCredits)="navigate('credits')" (goLab)="navigate('lab')" /> }
-            @case ('lab') { <pq-lab (goCredits)="navigate('credits')" /> }
+            @case ('lab') { <pq-lab (goCredits)="navigate('credits')" (goStrategies)="navigate('strategies')" /> }
             @case ('credits') { <pq-credits /> }
+            @case ('strategies') { <pq-strategies (goLab)="navigate('lab')" /> }
           }
         }
       </main>
